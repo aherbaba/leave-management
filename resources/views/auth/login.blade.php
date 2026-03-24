@@ -143,32 +143,43 @@
 </body>
 <script>
     // Toastr custom alert settings
-toastr.options = {
-    closeButton: true,
-    debug: false,
-    newestOnTop: true,
-    progressBar: true,
-    positionClass: "toast-top-right",
-    preventDuplicates: true,
-    showDuration: "1000",
-    hideDuration: "2000",
-    timeOut: "3000",
-    extendedTimeOut: "1000",
-    showEasing: "swing",
-    hideEasing: "linear",
-    showMethod: "fadeIn",
-    hideMethod: "fadeOut"
-};
+    toastr.options = {
+        closeButton: true,
+        debug: false,
+        newestOnTop: true,
+        progressBar: true,
+        positionClass: "toast-top-right",
+        preventDuplicates: true,
+        showDuration: "1000",
+        hideDuration: "2000",
+        timeOut: "3000",
+        extendedTimeOut: "1000",
+        showEasing: "swing",
+        hideEasing: "linear",
+        showMethod: "fadeIn",
+        hideMethod: "fadeOut"
+    };
 </script>
 <!-- OTP Logic -->
 <script>
     let otpSent = false; // track if OTP is already sent
 
     $('#otp-button').click(function(e) {
+        let button = $(this);
+
+        // Prevent multiple clicks
+        if (button.prop('disabled')) return;
         if (!otpSent) {
             e.preventDefault(); // prevent form submission
 
             let phone = $('#phone-number').val();
+            if (!phone) {
+                toastr.error("Please enter mobile number");
+                return;
+            }
+
+            button.prop('disabled', true);
+            button.text('Sending OTP...');
 
             $.ajax({
                 url: '{{ route("send.otp") }}',
@@ -186,9 +197,16 @@ toastr.options = {
                 error: function(err) {
                     toastr.error(err.responseJSON?.message || "Error sending OTP");
                     // alert(err.responseJSON?.message || 'Error sending OTP');
+                },
+                complete: function() {
+                    // Always re-enable button
+                    button.prop('disabled', false);
                 }
             });
         } else {
+            // disable btn
+            button.prop('disabled', true);
+            button.text('Logging in...');
             // OTP already sent → submit the form
             $(this).closest('form').submit();
         }

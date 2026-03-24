@@ -37,8 +37,8 @@
                                 <label for="message" class="fw-bold">Enter Reason:</label><br>
                                 <textarea id="message" name="message" rows="5" cols="42" placeholder="State your reason here..."></textarea>
                                 <br><br>
-                                <button type="submit" class="btn btn-sm btn-primary me-2">Seek Approval</button>
-
+                                <button type="submit" id="submitBtn" class="btn btn-sm btn-primary me-2">Seek Approval</button>
+                               
                             </div>
                         </form>
 
@@ -61,6 +61,10 @@
 
         let form = this;
         let formData = new FormData(form);
+        let submitBtn = document.getElementById('submitBtn');
+        //disable btn to prevent duplicate entries...
+        submitBtn.disabled = true;
+        submitBtn.innerText = 'Submitting...';
 
         try {
             let response = await fetch("{{ route('leave.form.store') }}", {
@@ -103,6 +107,10 @@
             // Network / unexpected errors
             toastr.error("Network error. Please try again.");
             console.error(error);
+        } finally {
+            // re-enable button (success OR error)
+            submitBtn.disabled = false;
+            submitBtn.innerText = "Seek Approval";
         }
     });
 </script>

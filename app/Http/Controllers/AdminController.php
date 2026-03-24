@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Jobs\SendWhatsAppMessageJob;
+use App\Mail\LeaveStatusMail;
 use App\Models\LeaveRequest;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Mail;
 
 use Illuminate\Support\Facades\DB;
@@ -17,30 +19,84 @@ class AdminController extends Controller
     {
         // Verify signed URL
         if (! $request->hasValidSignature()) {
-            abort(401, 'Invalid or expired link.');
+            return view('pages.leave-response', [
+                'message' => 'Invalid or expired link.',
+                'status' => 'error'
+            ]);
         }
 
         $leave = LeaveRequest::findOrFail($id);
+        // Check if leave has already been approved/rejected
+        if ($leave->status != 0) {
+            return view('pages.leave-response', [
+                'message' => 'This leave request has already been processed.',
+                'status' => 'warning'
+            ]);
+        }
 
         $leave->status = 1; // approved
-        $leave->approved_by = env('ADMIN_NAME');
+        $leave->approved_by = $request->query('admin_name') ?? env('ADMIN_NAME');
         $leave->save();
 
-        // // notify employee via job or email
-        // // Mail::to(env('ADMIN_EMAIL'))->queue(new LeaveRequestMail($leave));
-        // // NotifyEmployeeJob::dispatch($leave);
-       
-        return "Leave Approved Successfully!";
+        // notify employee via whatsapp and email
+        Mail::to($leave->user->email)->send(new LeaveStatusMail($leave));
+        // Dispatch WhatsApp job
+        $start = Carbon::parse($leave->leave_start_date)->format('d M Y');
+        $end = Carbon::parse($leave->leave_end_date)->format('d M Y');
+
+        $message = "Hello {$leave->user->name},\n\n"
+            . "This is to inform you that your leave request\n"
+            . "from $start to $end\n\n"
+            . "has been *" . ($leave->status == 1 ? 'APPROVED' : 'REJECTED') . "*.\n\n"
+            . "Approved By: {$leave->approved_by}\n\n"
+            . "Thank you.";
+        SendWhatsAppMessageJob::dispatch($leave->user->number, $message);
+
+        return view('pages.leave-response', [
+            'message' => 'Leave Approved Successfully!',
+            'status' => 'success'
+        ]);
     }
 
-    public function reject($id)
+    public function reject(Request $request, $id)
     {
+        if (! $request->hasValidSignature()) {
+            return view('pages.leave-response', [
+                'message' => 'Invalid or expired link.',
+                'status' => 'error'
+            ]);
+        }
         $leave = LeaveRequest::findOrFail($id);
+
+        // Check if leave has already been approved/rejected
+         if ($leave->status != 0) {
+            return view('pages.leave-response', [
+                'message' => 'This leave request has already been processed.',
+                'status' => 'warning'
+            ]);
+        }
+
         $leave->status = 2; // rejected
+        $leave->approved_by = $request->query('admin_name') ?? env('ADMIN_NAME');
         $leave->save();
 
-        // NotifyEmployeeJob::dispatch($leave);
+        // notify employee via whatsapp and email
+        Mail::to($leave->user->email)->send(new LeaveStatusMail($leave));
+        // Dispatch WhatsApp job
+        $start = Carbon::parse($leave->leave_start_date)->format('d M Y');
+        $end = Carbon::parse($leave->leave_end_date)->format('d M Y');
 
-        return "Leave Rejected Successfully!";
+        $message = "Hello {$leave->user->name},\n\n"
+            . "This is to inform you that your leave request\n"
+            . "from $start to $end\n\n"
+            . "has been *" . ($leave->status == 2 ? 'REJECTED' : 'APPROVED') . "*.\n\n"
+            . "Rejected By: {$leave->approved_by}\n\n"
+            . "Thank you.";
+        SendWhatsAppMessageJob::dispatch($leave->user->number, $message);
+
+        return view('pages.leave-response', [
+            'message' => 'Leave Rejected Successfully!',
+            'status' => 'success'
+        ]);
     }
 }

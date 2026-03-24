@@ -7,12 +7,12 @@ use App\Mail\LeaveRequestMail;
 use Illuminate\Http\Request;
 use App\Models\LeaveRequest;
 use App\Models\User;
+use Carbon\Carbon;
 use Exception;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
-
 
 
 class LeaveFormController extends Controller
@@ -55,31 +55,45 @@ class LeaveFormController extends Controller
                 'reason' => $validated['message'],
             ]);
 
-            //send mail to admin
-            Mail::to(env('ADMIN_EMAIL'))->send(new LeaveRequestMail($leave));
-            Mail::to(env('ADMIN_EMAIL_2'))->send(new LeaveRequestMail($leave));
+
+
             // ---- SEND WHATSAPP TO ADMINS ----
             $admins = [
-                ['email' => env('ADMIN_EMAIL'), 'phone' => env('ADMIN_MOBILE')],
-                ['email' => env('ADMIN_EMAIL_2'), 'phone' => env('ADMIN_MOBILE_2')],
+                ['email' => env('ADMIN_EMAIL'), 'admin_name' => env('ADMIN_NAME'), 'phone' => env('ADMIN_MOBILE')],
+                ['email' => env('ADMIN_EMAIL_2'), 'admin_name' => env('ADMIN_NAME_2'), 'phone' => env('ADMIN_MOBILE_2')],
             ];
-
+            //Mail to Admin
+            foreach ($admins as $admin) {
+                Mail::to($admin['email'])->send(
+                    new LeaveRequestMail($leave, $admin['admin_name'])
+                );
+            }
+            //WhatsApp
             foreach ($admins as $admin) {
                 $approveUrl = URL::temporarySignedRoute(
                     'leave.approve',
                     now()->addMinutes(60),
-                    ['id' => $leave->id, 'admin_phone' => $admin['phone']]
+                    [
+                        'id' => $leave->id,
+                        'admin_name' => $admin['admin_name'],
+                    ]
                 );
 
                 $rejectUrl = URL::temporarySignedRoute(
                     'leave.reject',
                     now()->addMinutes(60),
-                    ['id' => $leave->id, 'admin_phone' => $admin['phone']]
+                    [
+                        'id' => $leave->id,
+                        'admin_name' => $admin['admin_name'],
+
+                    ]
                 );
                 // $approveUrlEncoded = urlencode($approveUrl);
                 // $rejectUrlEncoded = urlencode($rejectUrl);
-                $message = "New Leave Request from {$leave->user->name} ({$leave->user->email})\n\n"
-                    . "Leave: {$leave->leave_start_date} to {$leave->leave_end_date}\n\n"
+                $start = Carbon::parse($leave->leave_start_date)->format('d M Y');
+                $end = Carbon::parse($leave->leave_end_date)->format('d M Y');
+                $message = "New Leave Request from \n {$leave->user->name} - ({$leave->user->email})\n\n"
+                    . "Leave: {$start} to {$end}\n\n"
                     . "Reason: {$leave->reason}\n\n\n"
                     . "Approve: $approveUrl\n\nReject: $rejectUrl";
 
@@ -87,7 +101,7 @@ class LeaveFormController extends Controller
                 SendWhatsAppMessageJob::dispatch($admin['phone'], $message);
             }
             return response()->json([
-                'message' => 'Leave Apllication Submitted Successfully.'
+                'message' => 'Leave application submitted successfully.'
             ], 201);
         } catch (Exception $e) {
             return response()->json([
@@ -100,9 +114,12 @@ class LeaveFormController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show(Request $request)
     {
-        //
+        $leaves = LeaveRequest::orderBy('created_at','desc')
+        ->paginate(10);
+        
+        return view('pages.leave-report', compact('leaves'));
     }
 
     /**

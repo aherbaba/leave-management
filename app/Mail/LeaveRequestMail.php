@@ -22,21 +22,28 @@ class LeaveRequestMail extends Mailable
     /**
      * Create a new message instance.
      */
-    public function __construct(LeaveRequest $leave)
+    public function __construct(LeaveRequest $leave, string $adminName)
     {
         $this->leave = $leave;
 
-        // Generate signed URLs valid for 60 minutes
+        // Generate signed URLs valid for 60 minutes with admin_name
         $this->approveUrl = URL::temporarySignedRoute(
             'leave.approve',
             now()->addMinutes(60),
-            ['id' => $leave->id]
+            [
+                'id' => $leave->id,
+                'admin_name' => $adminName,
+            ]
         );
 
         $this->rejectUrl = URL::temporarySignedRoute(
             'leave.reject',
             now()->addMinutes(60),
-            ['id' => $leave->id]
+            [
+                'id' => $leave->id,
+                'admin_name' => $adminName,
+                
+            ]
         );
     }
 

@@ -25,6 +25,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/leave-form',[LeaveFormController::class,'index'])->name('leave.form.page');
     // leave submit
     Route::post('/leave-submit',[LeaveFormController::class,'store'])->name('leave.form.store'); 
+
+    // Leave Report
+    Route::get('/leave-report',[LeaveFormController::class,'show'])->name('leave.report');
 });
 
 Route::middleware('signed')->group(function (){
