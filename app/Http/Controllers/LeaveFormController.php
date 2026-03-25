@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
 
 
+
 class LeaveFormController extends Controller
 {
     /**
@@ -92,10 +93,22 @@ class LeaveFormController extends Controller
                 // $rejectUrlEncoded = urlencode($rejectUrl);
                 $start = Carbon::parse($leave->leave_start_date)->format('d M Y');
                 $end = Carbon::parse($leave->leave_end_date)->format('d M Y');
-                $message = "New Leave Request from \n {$leave->user->name} - ({$leave->user->email})\n\n"
-                    . "Leave: {$start} to {$end}\n\n"
-                    . "Reason: {$leave->reason}\n\n\n"
-                    . "Approve: $approveUrl\n\nReject: $rejectUrl";
+                // $message = "New Leave Request from \n {$leave->user->name} - ({$leave->user->email})\n\n"
+                //     . "Leave: {$start} to {$end}\n\n"
+                //     . "Reason: {$leave->reason}\n\n\n"
+                //     . "Approve: $approveUrl\n\nReject: $rejectUrl";
+                $message = "*📢 New Leave Request*\n\n"
+                    . "*Employee:* {$leave->user->name}\n"
+                    . "*Email:* {$leave->user->email}\n\n"
+                    . "*Leave Duration:*\n"
+                    . "From: {$start}\n"
+                    . "To: {$end}\n\n"
+                    . "*Reason:*\n"
+                    . "{$leave->reason}\n\n"
+                    . "--------------------------\n"
+                    . "*✅ Approve:* \n{$approveUrl}\n\n"
+                    . "*❌ Reject:* \n{$rejectUrl}";
+
 
                 // Dispatch WhatsApp job
                 SendWhatsAppMessageJob::dispatch($admin['phone'], $message);
@@ -116,9 +129,18 @@ class LeaveFormController extends Controller
      */
     public function show(Request $request)
     {
-        $leaves = LeaveRequest::orderBy('created_at','desc')
-        ->paginate(10);
-        
+        $query = LeaveRequest::orderBy('created_at', 'desc');
+
+        if (!auth()->user()->is_admin) {
+            $query->where('user_id', Auth::id());
+        }
+
+        $leaves = $query->paginate(10);
+
+        // $leaves = LeaveRequest::orderBy('created_at', 'desc')
+        //     ->where('user_id', auth::id())
+        //     ->paginate(10);
+
         return view('pages.leave-report', compact('leaves'));
     }
 

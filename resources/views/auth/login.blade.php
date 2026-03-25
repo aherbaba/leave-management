@@ -94,9 +94,9 @@
 
                                             <!-- Submit Button -->
                                             <div class="container-login100-form-btn">
-                                                <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('register') }}">
+                                                <!-- <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('register') }}">
                                                     {{ __('Dont have an account?') }}
-                                                </a>
+                                                </a> -->
                                                 <button type="button" class="login100-form-btn btn-primary" id="otp-button">
                                                     Send OTP
                                                 </button>

@@ -40,7 +40,9 @@ class OtpController extends Controller
         Mail::to($user->email)->send(new \App\Mail\OtpMail($otp));
 
         // Send OTP via WhatsApp (queue job)
-        $message = "Your OTP login into your leave application is: $otp";
+        $message = "Your OTP login into your leave application is: $otp\n"
+        . "This OTP is valid for 5 minutes.\n";
+        
         dispatch(new SendWhatsAppMessageJob($user->number, $message));
         return response()->json([
             'message' => 'OTP sent successfully to: ' . $user->number

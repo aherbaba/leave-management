@@ -30,10 +30,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/leave-report',[LeaveFormController::class,'show'])->name('leave.report');
 });
 
-Route::middleware('signed')->group(function (){
+// Route::middleware('signed')->group(function (){
     // leave approv and reject / Admin 
     Route::get('/approve/{id}',[AdminController::class,'approve'])->name('leave.approve');
     Route::get('/reject/{id}',[AdminController::class,'reject'])->name('leave.reject');
-});
+// });
 
 require __DIR__ . '/auth.php';

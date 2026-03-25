@@ -25,13 +25,11 @@
                             class="side-menu__icon fe fe-edit"></i><span
                             class="side-menu__label">Leave Form</span></a>
                 </li>
-                @if(auth()->check() && auth()->user()->is_admin == 1)
                 <li class="slide">
                     <a class="side-menu__item has-link" data-bs-toggle="slide" href="{{ route('leave.report') }}"><i
                             class="side-menu__icon fe fe-pie-chart"></i><span
                             class="side-menu__label">Report</span></a>
                 </li>
-                @endif
             </ul>
             <div class="slide-right" id="slide-right"><svg xmlns="http://www.w3.org/2000/svg" fill="#7b8191"
                     width="24" height="24" viewBox="0 0 24 24">

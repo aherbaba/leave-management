@@ -21,7 +21,7 @@
             </div> -->
             <!-- PAGE-HEADER END -->
 
-            @if(Auth::user()->is_admin==1)
+           
             <div class="row">
 
                 <div class="col-12 col-sm-12 mt-5">
@@ -93,7 +93,6 @@
                                     </tbody>
 
                                 </table>
-
                             </div>
                             <div class="mt-3 d-flex justify-content-right">
                                 {{ $leaves->links('pagination::bootstrap-5') }}
@@ -101,16 +100,8 @@
 
                         </div>
 
-                        @else
 
-                        <!-- SHOW MESSAGE ONLY -->
-                        <div class="card-body">
-                            <div class="text-center">
-                                <h4 class="text-muted text-red fw-bold">Please Select The Subscriber to View Details.</h4>
-                            </div>
-                        </div>
-
-                        @endif
+                        
                     </div>
                 </div>
             </div>
