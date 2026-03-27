@@ -38,7 +38,7 @@
                                 <textarea id="message" name="message" rows="5" cols="42" placeholder="State your reason here..."></textarea>
                                 <br><br>
                                 <button type="submit" id="submitBtn" class="btn btn-sm btn-primary me-2">Seek Approval</button>
-                               
+
                             </div>
                         </form>
 
