@@ -57,7 +57,6 @@ class LeaveFormController extends Controller
             ]);
 
 
-
             // ---- SEND WHATSAPP TO ADMINS ----
             $admins = [
                 ['email' => env('ADMIN_EMAIL'), 'admin_name' => env('ADMIN_NAME'), 'phone' => env('ADMIN_MOBILE')],
@@ -75,7 +74,7 @@ class LeaveFormController extends Controller
                     'leave.approve',
                     now()->addYears(10),
                     [
-                        'id' => $leave->id,
+                        'id' => $leave->id, //the one who requests leave
                         'admin_name' => $admin['admin_name'],
                     ]
                 );
@@ -84,7 +83,7 @@ class LeaveFormController extends Controller
                     'leave.reject',
                     now()->addYears(10),
                     [
-                        'id' => $leave->id,
+                        'id' => $leave->id,//the one who requests leave
                         'admin_name' => $admin['admin_name'],
 
                     ]
@@ -97,7 +96,7 @@ class LeaveFormController extends Controller
                 //     . "Leave: {$start} to {$end}\n\n"
                 //     . "Reason: {$leave->reason}\n\n\n"
                 //     . "Approve: $approveUrl\n\nReject: $rejectUrl";
-                $message = "*📢 New Leave Request*\n\n"
+                $message = "*🚨New Leave Request*\n\n"
                     . "*Employee:* {$leave->user->name}\n"
                     . "*Email:* {$leave->user->email}\n\n"
                     . "*Leave Duration:*\n"
@@ -135,7 +134,7 @@ class LeaveFormController extends Controller
             $query->where('user_id', Auth::id());
         }
 
-        $leaves = $query->paginate(10);
+        $leaves = $query->paginate(50);
 
         // $leaves = LeaveRequest::orderBy('created_at', 'desc')
         //     ->where('user_id', auth::id())

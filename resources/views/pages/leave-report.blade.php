@@ -38,8 +38,8 @@
                                 <!-- <button class="btn btn-sm btn-gray">Search</button> -->
                             </div>
                         </div>
-                        <div class="card-body pt-4">
-                            <div class="table-responsive">
+                        <div class="card-body pt-4 " >
+                            <div class="table-responsive" >
                                 <table id="data-table"
                                     class="table text-nowrap text-md-nowrap mb-0 table-striped table-bordered table-sm">
                                     <thead class="border-top">

@@ -24,6 +24,7 @@ class AuthenticatedSessionController extends Controller
     /**
      * Handle an incoming authentication request.
      */
+    // OTP verification done here....
     public function store(Request $request): RedirectResponse
     {
         // Validate input
@@ -32,17 +33,35 @@ class AuthenticatedSessionController extends Controller
             'otp' => 'required|digits:6',
         ]);
 
+        // Initialize attempts in session if not exists
+        $attempts = session('otp_attempts', 0);
+        // if ($attempts >= 2) {
+        //     return back()->withErrors(['Too many attempts']);
+        // }
+
         // Find the user with matching OTP and unexpired
         $user = User::where('number', $request->username) // or ->where('number', $request->username)
-                    ->where('otp', $request->otp)
-                    ->where('expires_at', '>', Carbon::now())
-                    ->first();
+            ->where('otp', $request->otp)
+            ->where('expires_at', '>', Carbon::now())
+            ->first();
 
         if (!$user) {
             return back()->withErrors([
                 'otp' => 'Invalid or expired OTP.'
             ])->withInput();
         }
+        // check expiry
+        // if (!$user->expires_at || Carbon::now()->gt($user->expires_at)) {
+        //     return back()->withErrors(['OTP expired. Please request a new one.']);
+        // }
+
+        // Check OTP
+        // if ($user->otp != $request->otp) {
+        //     session(['otp_attempts' => $attempts + 1]);
+        //     return back()->withErrors([
+        //         'Invalid OTP. Attempts left: ' . (2 - ($attempts + 1))
+        //     ]);
+        // }
         // OTP is valid → log in the user
         Auth::login($user);
         // Clear OTP so it can't be reused
@@ -50,6 +69,8 @@ class AuthenticatedSessionController extends Controller
         $user->expires_at = null;
         $user->save();
 
+        // Clear session attempts
+        //session()->forget('otp_attempts');
         // $request->authenticate();
         // Regenerate session
         $request->session()->regenerate();
@@ -66,6 +87,6 @@ class AuthenticatedSessionController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/');
+        return redirect('/login');
     }
 }

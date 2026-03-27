@@ -31,7 +31,7 @@ class LeaveRequestMail extends Mailable
             'leave.approve',
             now()->addYears(10),
             [
-                'id' => $leave->id,
+                'id' => $leave->id,//the one who requests leave
                 'admin_name' => $adminName,
             ]
         );
@@ -40,7 +40,7 @@ class LeaveRequestMail extends Mailable
             'leave.reject',
             now()->addYears(10),
             [
-                'id' => $leave->id,
+                'id' => $leave->id,//the one who requests leave
                 'admin_name' => $adminName,
                 
             ]

@@ -55,7 +55,7 @@ class AdminController extends Controller
             SendWhatsAppMessageJob::dispatch($leave->user->number, $message);
 
             return view('pages.leave-response', [
-                'message' => 'Leave of Employee : '.$leave->user->name.' ,from '.$start.' to '.$end.' has been ✅ approved successfully!',
+                'message' => 'Leave of Employee: '.$leave->user->name.' ,from '.$start.' to '.$end.' has been ✅ approved successfully!',
                 'status' => 'success'
             ]);
         } catch (InvalidSignatureException $e) {
@@ -146,7 +146,7 @@ class AdminController extends Controller
             SendWhatsAppMessageJob::dispatch($leave->user->number, $message);
 
             return view('pages.leave-response', [
-                'message' => 'Leave of Employee : '.$leave->user->name.' ,from '.$start.' to '.$end.' has been ❌ rejected successfully!',
+                'message' => 'Leave of Employee: '.$leave->user->name.' ,from '.$start.' to '.$end.' has been ❌ rejected successfully!',
                 'status' => 'success'
             ]);
         } catch (InvalidSignatureException $e) {

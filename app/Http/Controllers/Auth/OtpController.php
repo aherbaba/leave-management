@@ -31,6 +31,13 @@ class OtpController extends Controller
 
         // Generate a 6-digit OTP
         $otp = random_int(100000, 999999);
+        // OTP Attempts Stored in Session
+        session([
+            'otp' => $otp,
+            'otp_attempts' => 0,
+            'otp_phone' => $request->username,
+            'otp_expires_at' => Carbon::now()->addMinute(5),
+        ]);
         // Set OTP and expiration (5 minutes)
         $user->otp = $otp;
         $user->expires_at = Carbon::now()->addMinutes(5);
