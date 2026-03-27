@@ -29,7 +29,7 @@ class LeaveRequestMail extends Mailable
         // Generate signed URLs valid for 60 minutes with admin_name
         $this->approveUrl = URL::temporarySignedRoute(
             'leave.approve',
-            now()->addMinutes(60),
+            now()->addYears(10),
             [
                 'id' => $leave->id,
                 'admin_name' => $adminName,
@@ -38,7 +38,7 @@ class LeaveRequestMail extends Mailable
 
         $this->rejectUrl = URL::temporarySignedRoute(
             'leave.reject',
-            now()->addMinutes(60),
+            now()->addYears(10),
             [
                 'id' => $leave->id,
                 'admin_name' => $adminName,

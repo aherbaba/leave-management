@@ -26,19 +26,38 @@
                         <form method="POST" id="leaveForm" novalidate>
                             @csrf
                             <div class="form-control">
-                                <p> <b class="fw-bold">Employee Name:</b> {{ Auth()->user()->name}} </p>
-                                <p> <b class="fw-bold">Mobile Number:</b> {{ Auth()->user()->number}} </p>
-                                <p> <b class="fw-bold">Email:</b> {{ Auth()->user()->email}} </p>
-                                @php
-                                $today = \Carbon\Carbon::today()->format('Y-m-d');
-                                $tomorrow = \Carbon\Carbon::tomorrow()->format('Y-m-d');
-                                @endphp
-                                <label class="fw-bold">Request Leave:</label> <input type="date" id="start" name="start_date" value="{{ $today }}" min="{{ $today }}" /> <input type="date" id="end" name="end_date" value="{{ $tomorrow  }}" min="{{ $today }}" /><br>
-                                <label for="message" class="fw-bold">Enter Reason:</label><br>
-                                <textarea id="message" name="message" rows="5" cols="42" placeholder="State your reason here..."></textarea>
-                                <br><br>
-                                <button type="submit" id="submitBtn" class="btn btn-sm btn-primary me-2">Seek Approval</button>
-                               
+                                <div class="container mt-4">
+                                    <div class="row g-4">
+                                        <!-- Left Employee Details -->
+                                        <div class="col-md-6">
+                                            <div class="p-4 border  h-100">
+                                                <p> <b class="fw-bold">Employee Name:</b> </p>
+                                                <h2>{{ Auth()->user()->name}}</h2>
+                                                <p> <i class="fas fa-phone"></i> <b class="fw-bold">Mobile Number:</b> {{ Auth()->user()->number}} </p>
+                                                <p> <i class="fas fa-envelope"></i> <b class="fw-bold">Email:</b> {{ Auth()->user()->email}} </p>
+                                            </div>
+                                        </div>
+                                        <!-- right leave request -->
+                                        <div class="col-md-6">
+                                            @php
+                                            $today = \Carbon\Carbon::today()->format('Y-m-d');
+                                            $tomorrow = \Carbon\Carbon::tomorrow()->format('Y-m-d');
+                                            @endphp
+                                            <div class="leave-request-form p-4 border h-100" >
+                                                <label class="fw-bold mb-2 d-block">Request Leave:</label><br>
+                                                <div class="d-flex gap-2 mb-2">
+                                                    <input type="date" id="start" name="start_date" value="{{ $today }}" min="{{ $today }}" class="form-control"/>
+                                                    <input type="date" id="end" name="end_date" value="{{ $tomorrow  }}" min="{{ $today }}" class="form-control"/><br>
+                                                </div>
+                                                <label for="message" class="fw-bold">Enter Reason:</label><br>
+                                                <textarea id="message" name="message" rows="5"  placeholder="State your reason here.." class="form-control mb-3"></textarea>
+                                                <br><br>
+                                                <button type="submit" id="submitBtn" class="btn btn-sm btn-primary w-100">Seek Approval</button>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
                             </div>
                         </form>
 

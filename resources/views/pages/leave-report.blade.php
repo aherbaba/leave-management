@@ -21,7 +21,7 @@
             </div> -->
             <!-- PAGE-HEADER END -->
 
-           
+
             <div class="row">
 
                 <div class="col-12 col-sm-12 mt-5">
@@ -51,11 +51,17 @@
                                                 class="bg-transparent border-bottom-0">
                                                 Leave Reason</th>
                                             <th
+                                                class="bg-transparent border-bottom-0" style="width: 140px;">
+                                                Requested On</th>
+                                            <th
                                                 class="bg-transparent border-bottom-0" style="width: 130px;">
                                                 Leave <br> Start-Date</th>
                                             <th
                                                 class="bg-transparent border-bottom-0" style="width: 130px;">
                                                 Leave <br> End-Date</th>
+                                            <th
+                                                class="bg-transparent border-bottom-0" style="width: 10px;">
+                                                Total Days</th>
                                             <th
                                                 class="bg-transparent border-bottom-0" style="width: 10px;">
                                                 Status</th>
@@ -70,8 +76,14 @@
                                         <tr>
                                             <td>{{ $l->user->name }}</td>
                                             <td>{{ $l->reason }}</td>
+                                            <td>{{ $l->created_at ? dMY($l->created_at) : ''}}</td>
                                             <td>{{ $l->leave_start_date ? dMY($l->leave_start_date) : '' }}</td>
                                             <td>{{ $l->leave_end_date ? dMY($l->leave_end_date) : '' }}</td>
+                                            <td>{{ ($l->leave_start_date && $l->leave_end_date)
+                                                ? \Carbon\Carbon::parse($l->leave_start_date)
+                                                    ->diffInDays(\Carbon\Carbon::parse($l->leave_end_date)) + 1
+                                                : '' }}
+                                            </td>
                                             <td>
                                                 @if($l->status == 1)
                                                 <span class="badge bg-success">Approved</span>
@@ -101,7 +113,7 @@
                         </div>
 
 
-                        
+
                     </div>
                 </div>
             </div>

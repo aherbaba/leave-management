@@ -73,7 +73,7 @@ class LeaveFormController extends Controller
             foreach ($admins as $admin) {
                 $approveUrl = URL::temporarySignedRoute(
                     'leave.approve',
-                    now()->addMinutes(60),
+                    now()->addYears(10),
                     [
                         'id' => $leave->id,
                         'admin_name' => $admin['admin_name'],
@@ -82,7 +82,7 @@ class LeaveFormController extends Controller
 
                 $rejectUrl = URL::temporarySignedRoute(
                     'leave.reject',
-                    now()->addMinutes(60),
+                    now()->addYears(10),
                     [
                         'id' => $leave->id,
                         'admin_name' => $admin['admin_name'],
