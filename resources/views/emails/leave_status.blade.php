@@ -8,6 +8,10 @@
 </strong>.
 </p>
 
-<p>By:<strong> {{ $leave->approved_by }}</strong> </p>
+<p> <strong>
+     {!! $leave->status == 1 
+        ? 'Approved' 
+        : 'Rejected' !!}
+</strong> By:<strong> {{ $leave->approved_by }}</strong> </p>
 
 <p>Thank you.</p>

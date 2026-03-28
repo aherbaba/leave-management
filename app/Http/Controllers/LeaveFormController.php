@@ -7,13 +7,13 @@ use App\Mail\LeaveRequestMail;
 use Illuminate\Http\Request;
 use App\Models\LeaveRequest;
 use App\Models\User;
+use App\Services\SendWhatsAppMessageService;
 use Carbon\Carbon;
 use Exception;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
-
 
 
 class LeaveFormController extends Controller
@@ -96,7 +96,7 @@ class LeaveFormController extends Controller
                 //     . "Leave: {$start} to {$end}\n\n"
                 //     . "Reason: {$leave->reason}\n\n\n"
                 //     . "Approve: $approveUrl\n\nReject: $rejectUrl";
-                $message = "*🚨New Leave Request*\n\n"
+                $message = "*⚠️New Leave Request*\n\n"
                     . "*Employee:* {$leave->user->name}\n"
                     . "*Email:* {$leave->user->email}\n\n"
                     . "*Leave Duration:*\n"
@@ -110,7 +110,9 @@ class LeaveFormController extends Controller
 
 
                 // Dispatch WhatsApp job
-                SendWhatsAppMessageJob::dispatch($admin['phone'], $message);
+                //SendWhatsAppMessageJob::dispatch($admin['phone'], $message);
+                $service = new SendWhatsAppMessageService();
+                $service->send($admin['phone'], $message);
             }
             return response()->json([
                 'message' => 'Leave application submitted successfully.'

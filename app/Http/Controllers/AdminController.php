@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Jobs\SendWhatsAppMessageJob;
+
 use App\Mail\LeaveStatusMail;
 use App\Models\LeaveRequest;
 use Carbon\Carbon;
@@ -10,7 +10,7 @@ use Exception;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
-
+use App\Services\SendWhatsAppMessageService;
 use Illuminate\Http\Request;
 use Laravel\SerializableClosure\Exceptions\InvalidSignatureException;
 
@@ -51,8 +51,9 @@ class AdminController extends Controller
                 . "has been ✅ *" . ($leave->status == 1 ? 'APPROVED' : 'REJECTED') . "*.\n\n"
                 . "Approved By: {$leave->approved_by}\n\n"
                 . "Thank you.";
-
-            SendWhatsAppMessageJob::dispatch($leave->user->number, $message);
+            $service = new SendWhatsAppMessageService();
+            $service->send($leave->user->number, $message);
+            
 
             return view('pages.leave-response', [
                 'message' => 'Leave of Employee: '.$leave->user->name.' ,from '.$start.' to '.$end.' has been ✅ approved successfully!',
@@ -143,7 +144,9 @@ class AdminController extends Controller
                 . "Rejected By: {$leave->approved_by}\n\n"
                 . "Kindly contact the office for further details.\n\n"
                 . "Thank you.";
-            SendWhatsAppMessageJob::dispatch($leave->user->number, $message);
+            $service = new SendWhatsAppMessageService();
+            $service->send($leave->user->number, $message);
+            
 
             return view('pages.leave-response', [
                 'message' => 'Leave of Employee: '.$leave->user->name.' ,from '.$start.' to '.$end.' has been ❌ rejected successfully!',

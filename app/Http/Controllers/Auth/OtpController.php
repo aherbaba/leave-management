@@ -5,11 +5,11 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Jobs\SendWhatsAppMessageJob;
 use App\Models\User;
+use App\Services\SendWhatsAppMessageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
-
 
 
 class OtpController extends Controller
@@ -49,8 +49,9 @@ class OtpController extends Controller
         // Send OTP via WhatsApp (queue job)
         $message = "Your OTP login into your leave application is: $otp\n"
         . "This OTP is valid for 5 minutes.\n";
-        
-        dispatch(new SendWhatsAppMessageJob($user->number, $message));
+        $service = new SendWhatsAppMessageService();
+        $service->send($user->number, $message);
+        //dispatch(new SendWhatsAppMessageJob($user->number, $message));
         return response()->json([
             'message' => 'OTP sent successfully to: ' . $user->number
         ],201);
