@@ -69,6 +69,7 @@ class LeaveFormController extends Controller
                 );
             }
             //WhatsApp
+            $service = new SendWhatsAppMessageService();
             foreach ($admins as $admin) {
                 $approveUrl = URL::temporarySignedRoute(
                     'leave.approve',
@@ -83,7 +84,7 @@ class LeaveFormController extends Controller
                     'leave.reject',
                     now()->addYears(10),
                     [
-                        'id' => $leave->id,//the one who requests leave
+                        'id' => $leave->id, //the one who requests leave
                         'admin_name' => $admin['admin_name'],
 
                     ]
@@ -111,7 +112,7 @@ class LeaveFormController extends Controller
 
                 // Dispatch WhatsApp job
                 //SendWhatsAppMessageJob::dispatch($admin['phone'], $message);
-                $service = new SendWhatsAppMessageService();
+               
                 $service->send($admin['phone'], $message);
             }
             return response()->json([
@@ -130,19 +131,73 @@ class LeaveFormController extends Controller
      */
     public function show(Request $request)
     {
-        $query = LeaveRequest::orderBy('created_at', 'desc');
+        //$query = LeaveRequest::orderBy('created_at', 'desc');
+        $query = LeaveRequest::with('user')->orderBy('created_at', 'desc');
 
+        // Restrict non-admin users
         if (!auth()->user()->is_admin) {
-            $query->where('user_id', Auth::id());
+            $query->where('user_id', auth()->id());
         }
 
+        // ✅ Filter: User
+        if ($request->filled('user_id')) {
+            $query->where('user_id', $request->user_id);
+        }
+
+        // ✅ Filter: From Date
+        if ($request->filled('start_date')) {
+            $query->whereDate('leave_start_date', '>=', $request->start_date);
+        }
+
+        // ✅ Filter: To Date
+        if ($request->filled('end_date')) {
+            $query->whereDate('leave_end_date', '<=', $request->end_date);
+        }
+
+        // ✅ Filter: Status
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        // ✅ Filter: Requested Date
+        if ($request->filled('created_at')) {
+            $query->whereDate('created_at', $request->created_at);
+        }
         $leaves = $query->paginate(50);
+
+        // Approved By filter
+        if ($request->filled('approved_by')) {
+            $query->where('approved_by', 'like', '%' . $request->approved_by . '%');
+        }
 
         // $leaves = LeaveRequest::orderBy('created_at', 'desc')
         //     ->where('user_id', auth::id())
         //     ->paginate(10);
+        // ✅ Search (reason + user name)
+        if ($request->filled('search')) {
+            $search = $request->search;
 
-        return view('pages.leave-report', compact('leaves'));
+            $query->where(function ($q) use ($search) {
+                $q->where('reason', 'like', "%$search%")
+                    ->orWhereHas('user', function ($q2) use ($search) {
+                        $q2->where('name', 'like', "%$search%");
+                    });
+            });
+        }
+
+        // Pagination with filters preserved
+        $leaves = $query->paginate(50)->withQueryString();
+
+        // Needed for user dropdown
+        $users = \App\Models\User::where('is_admin', 0)->get();
+        // If NOT admin → show only logged-in user
+        if (!auth()->user()->is_admin) {
+            $users = User::where('is_admin', 0)
+                ->where('id', auth()->id())
+                ->get();
+        }
+
+        return view('pages.leave-report', compact('leaves', 'users'));
     }
 
     /**

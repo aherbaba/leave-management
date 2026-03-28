@@ -1,5 +1,5 @@
 @extends('layouts.master')
-@section('title', 'Lead Source')
+@section('title', 'Leave Report')
 
 @section('content')
 <!--app-content open-->
@@ -29,6 +29,7 @@
 
                         <div class="card-header d-flex justify-content-between">
                             <h3 class="card-title mb-0">Leave Report</h3>
+
                             <div>
                                 <!-- <button class="btn btn-sm btn-primary"
                                     data-bs-toggle="modal"
@@ -37,13 +38,107 @@
                                 </button> -->
                                 <!-- <button class="btn btn-sm btn-gray">Search</button> -->
                             </div>
+
                         </div>
-                        <div class="card-body pt-4 " >
-                            <div class="table-responsive" >
+
+                        <div class="card-body py-1">
+                            <form method="GET" action="">
+                                <div class="row">
+
+                                    <!-- User -->
+                                    <div class="col-6 col-md-2 mb-3">
+                                        <label class="form-label">User</label>
+                                        <select name="user_id" class="form-control">
+                                            <option value="">Select User</option>
+                                            @foreach($users as $user)
+                                            <option value="{{ $user->id }}" {{ request('user_id') == $user->id ? 'selected' : '' }}>
+                                                {{ $user->name }}
+                                            </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+
+
+                                    <!-- Next Follow From -->
+                                    <div class="col-6 col-md-2 mb-3">
+                                        <label class="form-label">Leave Start Date</label>
+                                        <input type="date" name="start_date" class="form-control"
+                                            value="{{ request('start_date') }}">
+                                    </div>
+
+                                    <!-- Next Follow To -->
+                                    <div class="col-6 col-md-2 mb-3">
+                                        <label class="form-label">Leave End Date</label>
+                                        <input type="date" name="end_date" class="form-control"
+                                            value="{{ request('end_date') }}">
+                                    </div>
+
+                                    <div class="col-lg-2 col-md-2 mb-3">
+                                        <label class="form-label">Status</label>
+                                        <select name="status" class="form-control">
+                                            <option value="">All</option>
+                                            <option value="0" {{ request('status') == '0' ? 'selected' : '' }}>Pending</option>
+                                            <option value="1" {{ request('status') == '1' ? 'selected' : '' }}>Approved</option>
+                                            <option value="2" {{ request('status') == '2' ? 'selected' : '' }}>Rejected</option>
+                                        </select>
+                                    </div>
+
+                                    <!-- Buttons -->
+                                    <div class="col-6 col-md-2 mb-5 d-flex align-items-end">
+                                        <div class="d-flex gap-2">
+                                            <button title="Search" type="submit" class="btn btn-sm btn-primary"><i class="fa-solid fa-magnifying-glass"></i></button>
+                                            <button title="Filter" type="button" id="toggleFilter" class="btn btn-sm btn-info ">
+                                                <i class="fa-solid fa-filter"></i>
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-secondary"
+                                                onclick="window.location.href='{{ route('leave.report') }}'">
+                                                <i class="fa-solid fa-x"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                                <!-- Hidden Filters -->
+                                <div class="row mt-2" id="moreFilters" style="display: none;">
+
+                                    <!-- To Date -->
+
+                                    <div class="col-6 col-md-2 mb-3">
+                                        <label class="form-label">Search</label>
+                                        <input type="text" name="search" class="form-control"
+                                            placeholder="Name / Reason"
+                                            value="{{ request('search') }}">
+                                    </div>
+
+                                    <!-- Requested Date -->
+                                    <div class="col-lg-2 col-md-2 mb-3">
+                                        <label class="form-label">Requested On Date</label>
+                                        <input type="date" name="created_at" class="form-control"
+                                            value="{{ request('created_at') }}">
+                                    </div>
+
+                                    <!-- Approved By -->
+                                    <div class="col-lg-2 col-md-2 mb-3">
+                                        <label class="form-label">Approved / Rejected By</label>
+                                        <input type="text" name="approved_by" class="form-control"
+                                            placeholder="Enter name"
+                                            value="{{ request('approved_by') }}">
+                                    </div>
+
+                                </div>
+
+                            </form>
+                        </div>
+                        <div class="card-body pt-4 ">
+
+                            <div class="table-responsive">
                                 <table id="data-table"
                                     class="table text-nowrap text-md-nowrap mb-0 table-striped table-bordered table-sm">
                                     <thead class="border-top">
                                         <tr class="table-primary text-center">
+                                            <th class="bg-transparent border-bottom-0" style="width: 10px;">
+                                                Sr . No</th>
                                             <th
                                                 class="bg-transparent border-bottom-0" style="width: 150px;">
                                                 Employee Name</th>
@@ -74,6 +169,7 @@
                                     <tbody>
                                         @forelse($leaves as $l)
                                         <tr>
+                                            <td>{{ $loop->iteration }}</td>
                                             <td>{{ $l->user->name }}</td>
                                             <td>{{ $l->reason }}</td>
                                             <td>{{ $l->created_at ? dMY($l->created_at) : ''}}</td>
@@ -99,7 +195,7 @@
 
                                         @empty
                                         <tr>
-                                            <td colspan="4" class="text-center">No Record Found</td>
+                                            <td colspan="9" class="text-center">No Record Found</td>
                                         </tr>
                                         @endforelse
                                     </tbody>
@@ -123,7 +219,11 @@
 </div>
 <!--app-content close-->
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-
+<script>
+    $('#toggleFilter').click(function() {
+        $('#moreFilters').toggle();
+    });
+</script>
 
 
 @endsection
