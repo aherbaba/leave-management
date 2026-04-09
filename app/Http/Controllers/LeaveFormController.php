@@ -55,6 +55,8 @@ class LeaveFormController extends Controller
                 'leave_end_date' => $validated['end_date'],
                 'reason' => $validated['message'],
             ]);
+            //  Load relationship BEFORE using it anywhere
+            $leave->load('user');
 
 
             // ---- SEND WHATSAPP TO ADMINS ----

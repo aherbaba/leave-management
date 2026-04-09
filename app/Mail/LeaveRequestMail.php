@@ -52,8 +52,12 @@ class LeaveRequestMail extends Mailable
      */
     public function envelope(): Envelope
     {
+       
         return new Envelope(
-            subject: 'New Leave Request Received!',
+            subject: "New Leave Request Received from {$this->leave->user->name}, "
+            . dMY($this->leave->leave_start_date)
+            . " to "
+            . dMY($this->leave->leave_end_date),
         );
     }
 
