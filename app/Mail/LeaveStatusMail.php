@@ -19,9 +19,11 @@ class LeaveStatusMail extends Mailable
      */
 
     public $leave;
-    public function __construct($leave)
+    public $type;
+    public function __construct($leave, $type = 'employee')
     {
         $this->leave = $leave;
+        $this->type = $type;
     }
 
     /**

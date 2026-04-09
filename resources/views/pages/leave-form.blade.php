@@ -1,5 +1,5 @@
 @extends('layouts.master')
-@section('title', "Testing")
+@section('title', "Leave Form")
 
 @section('content')
 
@@ -41,16 +41,15 @@
                                         <div class="col-md-6">
                                             @php
                                             $today = \Carbon\Carbon::today()->format('Y-m-d');
-                                            $tomorrow = \Carbon\Carbon::tomorrow()->format('Y-m-d');
                                             @endphp
-                                            <div class="leave-request-form p-4 border h-100" >
+                                            <div class="leave-request-form p-4 border h-100">
                                                 <label class="fw-bold mb-2 d-block">Request Leave:</label><br>
                                                 <div class="d-flex gap-2 mb-2">
-                                                    <input type="date" id="start" name="start_date" value="{{ $today }}" min="{{ $today }}" class="form-control"/>
-                                                    <input type="date" id="end" name="end_date" value="{{ $tomorrow  }}" min="{{ $today }}" class="form-control"/><br>
+                                                    <input type="date" id="start" name="start_date" value="{{ $today }}" min="{{ $today }}" class="form-control" />
+                                                    <input type="date" id="end" name="end_date" value="{{ $today  }}" min="{{ $today }}" class="form-control" /><br>
                                                 </div>
                                                 <label for="message" class="fw-bold">Enter Reason:</label><br>
-                                                <textarea id="message" name="message" rows="5"  placeholder="State your reason here.." class="form-control mb-3"></textarea>
+                                                <textarea id="message" name="message" rows="5" placeholder="State your reason here.." class="form-control mb-3"></textarea>
                                                 <br><br>
                                                 <button type="submit" id="submitBtn" class="btn btn-sm btn-primary w-100">Seek Approval</button>
                                             </div>
@@ -69,11 +68,36 @@
 </div>
 <!-- submit logic -->
 <script>
-    document.getElementById('start').addEventListener('keydown', function(e) {
-        e.preventDefault();
+    let startInput = document.getElementById('start');
+    let endInput = document.getElementById('end');
+    //  Prevent manual typing
+    startInput.addEventListener('keydown', e => e.preventDefault());
+    endInput.addEventListener('keydown', e => e.preventDefault());
+    // If user clicks end first
+    endInput.addEventListener('focus', function() {
+        if (!startInput.value) {
+            toastr.error("Please select From Date first");
+            endInput.blur();
+        }
     });
-    document.getElementById('end').addEventListener('keydown', function(e) {
-        e.preventDefault();
+
+    //  When start date changes
+    startInput.addEventListener('change', function() {
+        if (startInput.value) {
+            // Set end date same as start date
+            endInput.value = startInput.value;
+
+            // Prevent selecting smaller date
+            endInput.min = startInput.value;
+        }
+    });
+
+    // Prevent invalid range
+    endInput.addEventListener('change', function() {
+        if (endInput.value < startInput.value) {
+            toastr.error("End date cannot be before Start date");
+            endInput.value = startInput.value;
+        }
     });
     document.getElementById('leaveForm').addEventListener('submit', async function(e) {
         e.preventDefault();
@@ -115,12 +139,9 @@
 
             // Reset default dates again
             let today = new Date().toISOString().split('T')[0];
-            let tomorrow = new Date();
-            tomorrow.setDate(tomorrow.getDate() + 1);
-            tomorrow = tomorrow.toISOString().split('T')[0];
-
-            document.getElementById('start').value = today;
-            document.getElementById('end').value = tomorrow;
+            startInput.value = today;
+            endInput.value = today;
+            endInput.min = today;
 
         } catch (error) {
             // Network / unexpected errors
