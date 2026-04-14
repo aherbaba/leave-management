@@ -45,7 +45,7 @@
                 <div class="container-login100">
                     <div class="wrap-login100 p-6">
 
-                        <form class="login100-form validate-form" method="POST" action="{{ route('login') }}">
+                        <form class="login100-form validate-form" method="POST" action="{{ route('login') }}" id="auto-submit">
                             @csrf
 
                             <span class="login100-form-title pb-5">
@@ -80,16 +80,35 @@
                                                     required
                                                     value="{{ old('username') }}">
                                             </div>
-                                            <!-- OTP (initiallyt Hidden)-->
-                                            <div class="wrap-input100 validate-input input-group" id="otp-field" style="display:none;">
-                                                <a href="javascript:void(0)" class="input-group-text bg-white text-muted">
-                                                    <i class="zmdi zmdi-key text-muted"></i>
-                                                </a>
-                                                <input
+                                            <!-- OTP (initially Hidden)-->
+                                            <div class="mt-3 text-center" id="otp-field" style="display:none;">
+                                                <div class="wrap-input100 validate-input input-group">
+                                                    <a href="javascript:void(0)" class="input-group-text bg-white text-muted">
+                                                        <i class="zmdi zmdi-key text-muted"></i>
+                                                    </a>
+                                                    <input
+                                                        class="input100 border-start-0 form-control ms-0"
+                                                        type="text"
+                                                        name="otp"
+                                                        placeholder="Enter OTP">
+                                                </div>
+                                                <div class="d-flex align-items-center my-3">
+                                                    <hr class="flex-grow-1">
+                                                    <span class="px-2 text-muted">OR</span>
+                                                    <hr class="flex-grow-1">
+                                                </div>
+                                                <p style="font-size:14px; margin-bottom:5px;">
+                                                    Please give a missed-call on this number to login:
+                                                </p>
+
+                                                <p style="font-size:18px; font-weight:600; color:#dc3545;">
+                                                    {{ config('app.missed_call_number') }}
+                                                </p>
+                                                <!-- <input
                                                     class="input100 border-start-0 form-control ms-0"
                                                     type="text"
                                                     name="otp"
-                                                    placeholder="Enter OTP">
+                                                    placeholder="Enter OTP"> -->
                                             </div>
 
                                             <!-- Submit Button -->
@@ -98,8 +117,9 @@
                                                     {{ __('Dont have an account?') }}
                                                 </a> -->
                                                 <button type="button" class="login100-form-btn btn-primary" id="otp-button">
-                                                    Send OTP
+                                                    Validate
                                                 </button>
+                                                <input type="hidden" name="auth_type" id="auth_type">
                                             </div>
                                             <!-- <button type="button" class="text-info">Register Here..</button> -->
                                         </div>
@@ -161,7 +181,7 @@
     };
 </script>
 <!-- OTP Logic -->
-<script>
+<!-- <script>
     let otpSent = false; // track if OTP is already sent
 
     $('#otp-button').click(function(e) {
@@ -174,12 +194,12 @@
 
             let phone = $('#phone-number').val();
             if (!phone) {
-                toastr.error("Please enter mobile number");
+                toastr.error("Please Enter Mobile Number.");
                 return;
             }
 
-            button.prop('disabled', true);
-            button.text('Sending OTP...');
+            // button.prop('disabled', true);
+            // button.text('Sending OTP...');
 
             $.ajax({
                 url: '{{ route("send.otp") }}',
@@ -191,7 +211,7 @@
                 success: function(response) {
                     toastr.success(response?.message || "OTP Send");
                     $('#otp-field').slideDown(); // show OTP input
-                    $('#otp-button').text('Login'); // change button text
+                    $('#otp-button').hide(); // change button style to none
                     otpSent = true; // mark OTP as sent
                 },
                 error: function(err) {
@@ -211,6 +231,220 @@
             $(this).closest('form').submit();
         }
     });
+</script> -->
+<!-- 
+<script>
+    let intervalId;
+    let maxAttempts = 60;
+    let attempt = 0;
+    let otpSent = false; // track if OTP is already sent
+    let verified = false; // prevent double submit
+
+    $('#otp-button').on('click', function(e) {
+        e.preventDefault();
+
+        let button = $(this);
+        let phone = $('#phone-number').val();
+
+        if (!phone) {
+            toastr.error("Please Enter Mobile Number.");
+            return;
+        }
+        // Prevent multiple clicks
+        if (button.prop('disabled')) return;
+
+        $('#otp-field').slideDown(); // show message
+
+        // $('#otp-button').hide(); // change button style to none\
+        
+        toastr.info("Give missed-call on given phone number or enter OTP.", '', {
+            timeOut: 5000,
+            extendedTimeOut: 2000,
+            closeButton: true,
+            progressBar: true
+        });
+
+        clearInterval(intervalId);
+        attempt = 0;
+
+        intervalId = setInterval(function() {
+            attempt++;
+            $.ajax({
+                url: 'https://calleasy.in/api/verify/missed-called-data',
+                type: 'GET',
+                data: {
+                    phone_number: phone
+                },
+                headers: {
+                    'Accept': 'application/json'
+                },
+                success: function(response) {
+                    //console.log('Response:', response);
+                    if (response.status === true && response.data) {
+
+                        // this code block is reserved for  successfull mobile no verification enter you code here.. 
+                        clearInterval(intervalId);
+
+                        toastr.success("Authenticated!");
+                        $('#otp-field').slideDown(); // show OTP input
+                        // $('#otp-button').hide(); // change button style to none
+                        $('#auth_type').val('missed_call');
+                        $('#auto-submit').submit(); // auto submit form 
+
+                    }
+                },
+                error: function(xhr) {
+                    if (xhr.status === 204) {
+                        console.log('Waiting... Attempt: ', attempt);
+                    } else {
+                        console.log('Error:', xhr);
+                    }
+                }
+            });
+            if (attempt >= maxAttempts) {
+                clearInterval(intervalId);
+                toastr.error("Error, Please reload!");
+            }
+        }, 2000);
+        if (!otpSent) {
+            button.prop('disabled', true);
+            button.text('Login In');
+            
+            $.ajax({
+                url: '{{ route("send.otp") }}',
+                type: 'POST',
+                data: {
+                    username: phone,
+                    _token: '{{ csrf_token() }}'
+                },
+                success: function(response) {
+                    toastr.success(response?.message || "OTP Send");
+                    // $('#otp-field').slideDown(); // show OTP input
+                    // $('#otp-button').hide(); // change button style to none
+                    otpSent = true; // mark OTP as sent
+                },
+                error: function(err) {
+                    toastr.error(err.responseJSON?.message || "Error sending OTP");
+                    // alert(err.responseJSON?.message || 'Error sending OTP');
+                },
+                complete: function() {
+                    // Always re-enable button
+                    button.prop('disabled', false);
+                }
+            });
+        } else {
+            // disable btn
+            button.prop('disabled', true);
+            button.text('Logging in...');
+            $('#auth_type').val('otp');
+            // OTP already sent → submit the form
+            $(this).closest('form').submit();
+        }
+    });
+</script> -->
+
+<script>
+let intervalId;
+let maxAttempts = 60;
+let attempt = 0;
+let otpSent = false;
+let verified = false; // prevent double submit
+
+$('#otp-button').on('click', function(e) {
+    e.preventDefault();
+
+    let button = $(this);
+    let phone = $('#phone-number').val();
+
+    if (!phone) {
+        toastr.error("Please Enter Mobile Number.");
+        return;
+    }
+
+    if (button.prop('disabled')) return;
+
+    $('#otp-field').slideDown();
+
+    toastr.info("Give missed-call OR enter OTP");
+
+    //  Start missed call polling ONLY ONCE
+    if (!intervalId) {
+        intervalId = setInterval(function() {
+
+            if (verified) return; // stop if already verified
+
+            attempt++;
+
+            $.ajax({
+                url: 'https://calleasy.in/api/verify/missed-called-data',
+                type: 'GET',
+                data: { phone_number: phone },
+                success: function(response) {
+
+                    if (response.status === true && response.data) {
+
+                        verified = true;
+                        clearInterval(intervalId);
+
+                        toastr.success("Verified via Missed Call!");
+
+                        $('#auth_type').val('missed_call');
+                        $('#auto-submit').submit();
+                    }
+                }
+            });
+
+            if (attempt >= maxAttempts) {
+                clearInterval(intervalId);
+                toastr.error("Verification timeout");
+            }
+
+        }, 2000);
+    }
+
+    //  OTP FLOW
+    if (!otpSent) {
+
+        button.prop('disabled', true);
+        button.text('Sending OTP...');
+
+        $.ajax({
+            url: '{{ route("send.otp") }}',
+            type: 'POST',
+            data: {
+                username: phone,
+                _token: '{{ csrf_token() }}'
+            },
+            success: function(response) {
+                toastr.success(response?.message || "OTP Sent");
+
+                otpSent = true;
+
+                // Change button behavior
+                button.text('Verify OTP');
+            },
+            error: function(err) {
+                toastr.error("Error sending OTP");
+            },
+            complete: function() {
+                button.prop('disabled', false);
+            }
+        });
+
+    } else {
+
+        // OTP SUBMIT FLOW
+        if (verified) return; // prevent double login
+
+        verified = true;
+
+        button.prop('disabled', true);
+        button.text('Logging in...');
+
+        $('#auth_type').val('otp');
+        $('#auto-submit').submit();
+    }
+});
 </script>
 
 </html>

@@ -13,7 +13,9 @@ use Exception;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
+
 
 
 class LeaveFormController extends Controller
@@ -42,17 +44,32 @@ class LeaveFormController extends Controller
 
         // Validate request
         $validated = $request->validate([
+            'leave_type' => 'required|in:Half Day,Full Day',
             'start_date' => 'required|date',
             'end_date' => 'required|date|after_or_equal:start_date',
             'message' => 'required|string',
+
+            //only half day is selected
+            'start_time' => 'required_if:leave_type,Half Day|nullable|date_format:H:i',
+            'end_time' => 'required_if:leave_type,Half Day|nullable|date_format:H:i|after:start_time',
         ]);
 
         try {
+            if ($validated['leave_type'] === 'Full Day') {
+                $validated['start_time'] = null;
+                $validated['end_time'] = null;
+            }
             //  Store data
             $leave = LeaveRequest::create([
                 'user_id' => Auth::id(),
+                'leave_type' => $validated['leave_type'],
+
                 'leave_start_date' => $validated['start_date'],
                 'leave_end_date' => $validated['end_date'],
+
+                'start_time' => $validated['start_time'],
+                'end_time' => $validated['end_time'],
+
                 'reason' => $validated['message'],
             ]);
             //  Load relationship BEFORE using it anywhere
@@ -95,6 +112,14 @@ class LeaveFormController extends Controller
                 // $rejectUrlEncoded = urlencode($rejectUrl);
                 $start = Carbon::parse($leave->leave_start_date)->format('d M Y');
                 $end = Carbon::parse($leave->leave_end_date)->format('d M Y');
+
+                if ($leave->leave_type === "Half Day" && $leave->start_time && $leave->end_time) {
+                    $start_time = \Carbon\Carbon::parse($leave->start_time)->format('h:i A');
+                    $end_time = \Carbon\Carbon::parse($leave->end_time)->format('h:i A');
+                } else {
+                    $start_time = '';
+                    $end_time = '';
+                }
                 // $message = "New Leave Request from \n {$leave->user->name} - ({$leave->user->email})\n\n"
                 //     . "Leave: {$start} to {$end}\n\n"
                 //     . "Reason: {$leave->reason}\n\n\n"
@@ -102,9 +127,10 @@ class LeaveFormController extends Controller
                 $message = "*⚠️New Leave Request*\n\n"
                     . "*Employee:* {$leave->user->name}\n"
                     . "*Email:* {$leave->user->email}\n\n"
+                    . "Leave Type: {$leave->leave_type}\n"
                     . "*Leave Duration:*\n"
-                    . "From: {$start}\n"
-                    . "To: {$end}\n\n"
+                    . "From: {$start}  {$start_time}\n"
+                    . "To: {$end}  {$end_time}\n\n"
                     . "*Reason:*\n"
                     . "{$leave->reason}\n\n"
                     . "--------------------------\n"
@@ -114,8 +140,9 @@ class LeaveFormController extends Controller
 
                 // Dispatch WhatsApp job
                 //SendWhatsAppMessageJob::dispatch($admin['phone'], $message);
-               
+
                 $service->send($admin['phone'], $message);
+                Log::info("Sending message: ". $admin['phone']);
             }
             return response()->json([
                 'message' => 'Leave application submitted successfully.'
@@ -141,30 +168,36 @@ class LeaveFormController extends Controller
             $query->where('user_id', auth()->id());
         }
 
-        // ✅ Filter: User
+        // Filter: User
         if ($request->filled('user_id')) {
             $query->where('user_id', $request->user_id);
         }
 
-        // ✅ Filter: From Date
+        // Filter: From Date
         if ($request->filled('start_date')) {
             $query->whereDate('leave_start_date', '>=', $request->start_date);
         }
 
-        // ✅ Filter: To Date
+        // Filter: To Date
         if ($request->filled('end_date')) {
             $query->whereDate('leave_end_date', '<=', $request->end_date);
         }
 
-        // ✅ Filter: Status
+        // Filter: Status
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
 
-        // ✅ Filter: Requested Date
+        // Filter: Requested Date
         if ($request->filled('created_at')) {
             $query->whereDate('created_at', $request->created_at);
         }
+
+        // Filter: Leave Type
+        if ($request->filled('leave_type')) {
+            $query->where('leave_type', $request->leave_type);
+        }
+
         $leaves = $query->paginate(50);
 
         // Approved By filter
@@ -175,7 +208,7 @@ class LeaveFormController extends Controller
         // $leaves = LeaveRequest::orderBy('created_at', 'desc')
         //     ->where('user_id', auth::id())
         //     ->paginate(10);
-        // ✅ Search (reason + user name)
+        // Search (reason + user name)
         if ($request->filled('search')) {
             $search = $request->search;
 

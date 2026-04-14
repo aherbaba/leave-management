@@ -32,7 +32,7 @@ class LeaveStatusMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Your Leave Request Status',
+            subject: 'Leave Request Status',
         );
     }
 

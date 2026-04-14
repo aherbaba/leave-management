@@ -123,4 +123,7 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    // missed call number added to env
+    'missed_call_number' => env('MISSED_CALL_NUMBER'),
+
 ];

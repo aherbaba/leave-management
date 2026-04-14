@@ -53,7 +53,7 @@ class OtpController extends Controller
         $service->send($user->number, $message);
         //dispatch(new SendWhatsAppMessageJob($user->number, $message));
         return response()->json([
-            'message' => 'OTP sent successfully to: ' . $user->number
+            'message' => 'OTP sent successfully to: ' . $user->number .' & '. $user->email
         ],201);
     }
 }

@@ -88,11 +88,11 @@
                                         <div class="d-flex gap-2">
                                             <button title="Search" type="submit" class="btn btn-sm btn-primary"><i class="fa-solid fa-magnifying-glass"></i></button>
                                             <button title="Filter" type="button" id="toggleFilter" class="btn btn-sm btn-info ">
-                                                <i class="fa-solid fa-filter"></i>
+                                                <i class="fa-solid fa-filter" title="Hidden Filters"></i>
                                             </button>
                                             <button type="button" class="btn btn-sm btn-secondary"
                                                 onclick="window.location.href='{{ route('leave.report') }}'">
-                                                <i class="fa-solid fa-x"></i>
+                                                <i class="fa-solid fa-x" title="Clear Filters"></i>
                                             </button>
                                         </div>
                                     </div>
@@ -126,6 +126,19 @@
                                             value="{{ request('approved_by') }}">
                                     </div>
 
+                                    <!-- Leave Type -->
+                                    <div class="col-lg-2 col-md-2 mb-3">
+                                        <label class="form-label">Leave Type</label>
+                                        <!-- <input type="text" name="leave_type" class="form-control"
+                                            placeholder="Leave Type"
+                                            value="{{ request('leave_type') }}"> -->
+                                        <select name="leave_type" class="form-control">
+                                            <option value="">All</option>
+                                            <option value="Full Day" {{ request('leave_type') == 'Full Day' ? 'selected' : '' }}>Full Day</option>
+                                            <option value="Half Day" {{ request('leave_type') == 'Half Day' ? 'selected' : '' }}>Half Day</option>
+                                        </select>
+                                    </div>
+
                                 </div>
 
                             </form>
@@ -149,11 +162,19 @@
                                                 class="bg-transparent border-bottom-0" style="width: 140px;">
                                                 Requested On</th>
                                             <th
+                                                class="bg_transparent border-bottom-0" >Leave Type</th>
+                                            <th
                                                 class="bg-transparent border-bottom-0" style="width: 130px;">
                                                 Leave <br> Start-Date</th>
                                             <th
+                                                class="bg-transparent border-bottom-0" style="width: 13px;">
+                                                Start-Time</th>
+                                            <th
                                                 class="bg-transparent border-bottom-0" style="width: 130px;">
                                                 Leave <br> End-Date</th>
+                                            <th
+                                                class="bg-transparent border-bottom-0" style="width: 13px;">
+                                                End-Time</th>
                                             <th
                                                 class="bg-transparent border-bottom-0" style="width: 10px;">
                                                 Total Days</th>
@@ -172,9 +193,12 @@
                                             <td>{{ $loop->iteration }}</td>
                                             <td>{{ $l->user->name }}</td>
                                             <td>{{ $l->reason }}</td>
-                                            <td>{{ $l->created_at ? dMY($l->created_at) : ''}}</td>
-                                            <td>{{ $l->leave_start_date ? dMY($l->leave_start_date) : '' }}</td>
+                                            <td>{{ $l->created_at ? dMY($l->created_at) : '-'}}</td>
+                                            <td>{{ $l->leave_type ? $l->leave_type : '-'}}</td>
+                                            <td>{{ $l->leave_start_date ? dMY($l->leave_start_date) : '-' }}</td>
+                                            <td>{{ $l->start_time ? \Carbon\Carbon::parse($l->start_time)->format('h:i A') : '-' }}</td>
                                             <td>{{ $l->leave_end_date ? dMY($l->leave_end_date) : '' }}</td>
+                                            <td>{{ $l->end_time ? \Carbon\Carbon::parse($l->end_time)->format('h:i A') : '-'}}</td>
                                             <td>{{ ($l->leave_start_date && $l->leave_end_date)
                                                 ? \Carbon\Carbon::parse($l->leave_start_date)
                                                     ->diffInDays(\Carbon\Carbon::parse($l->leave_end_date)) + 1
@@ -221,8 +245,11 @@
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script>
     $('#toggleFilter').click(function() {
-        $('#moreFilters').toggle();
+        $('#moreFilters').slideToggle();
     });
+    // $('#toggleFilter').click(function() {
+    //     $('#moreFilters').slideUp();
+    // });
 </script>
 
 

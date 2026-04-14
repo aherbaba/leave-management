@@ -54,7 +54,7 @@ class LeaveRequestMail extends Mailable
     {
        
         return new Envelope(
-            subject: "New Leave Request Received from {$this->leave->user->name}, "
+            subject: "New {$this->leave->leave_type} Leave Request Received from {$this->leave->user->name}, "
             . dMY($this->leave->leave_start_date)
             . " to "
             . dMY($this->leave->leave_end_date),

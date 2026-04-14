@@ -43,14 +43,62 @@
                                             $today = \Carbon\Carbon::today()->format('Y-m-d');
                                             @endphp
                                             <div class="leave-request-form p-4 border h-100">
-                                                <label class="fw-bold mb-2 d-block">Request Leave:</label><br>
+
+                                                <label class="fw-bold mb-2 d-block">Request Leave</label><br>
+
+                                                <!-- Leave type -->
+                                                <small class="text-muted">Leave Type</small>
                                                 <div class="d-flex gap-2 mb-2">
-                                                    <input type="date" id="start" name="start_date" value="{{ $today }}" min="{{ $today }}" class="form-control" />
-                                                    <input type="date" id="end" name="end_date" value="{{ $today  }}" min="{{ $today }}" class="form-control" /><br>
+
+                                                    <input type="radio" class="btn-check" id="full_day_leave" name="leave_type" value="Full Day" data-type="full" checked>
+                                                    <label class="btn btn-outline-primary px-4 py-2" for="full_day_leave">Full Day Leave</label>
+
+                                                    <input type="radio" class="btn-check" id="half_day_leave" name="leave_type" value="Half Day" data-type="half">
+                                                    <label class="btn btn-outline-primary px-4 py-2" for="half_day_leave">Half Day Leave</label>
+
+                                                    
                                                 </div>
+
+                                                <!-- Date Selection -->
+                                                <div class="mb-4">
+                                                    <!-- <label class="form-label fw-semibold">Select Dates</label> -->
+                                                    <div class="row g-2">
+                                                        <div class="col">
+                                                            <small class="text-muted">Start Date</small>
+                                                            <input type="date" id="start" name="start_date" value="{{ $today }}" min="{{ $today }}" class="form-control">
+
+                                                        </div>
+                                                        <div class="col">
+                                                            <small class="text-muted">End Date</small>
+                                                            <input type="date" id="end" name="end_date" value="{{ $today }}" min="{{ $today }}" class="form-control">
+
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Time Selection -->
+                                                <div class="mb-4" id="time-section" style="display:none;">
+                                                    <!-- <label class="form-label fw-semibold">Time</label> -->
+                                                    <div class="row g-2 align-items-center">
+                                                        <div class="col">
+                                                            <small class="text-muted">Start Time</small>
+                                                            <input type="time" name="start_time" class="form-control">
+
+                                                        </div>
+                                                        <div class="col">
+                                                            <small class="text-muted">End Time</small>
+                                                            <input type="time" name="end_time" class="form-control">
+
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Reason -->
                                                 <label for="message" class="fw-bold">Enter Reason:</label><br>
                                                 <textarea id="message" name="message" rows="5" placeholder="State your reason here.." class="form-control mb-3"></textarea>
                                                 <br><br>
+
+                                                <!-- Submit for approval -->
                                                 <button type="submit" id="submitBtn" class="btn btn-sm btn-primary w-100">Seek Approval</button>
                                             </div>
                                         </div>
@@ -68,6 +116,22 @@
 </div>
 <!-- submit logic -->
 <script>
+    document.addEventListener('change', function (e) {
+
+    if (e.target.name === 'leave_type') {
+
+        const type = e.target.dataset.type;
+        const section = document.getElementById('time-section');
+
+        if (type === 'half') {
+            section.style.display = 'block';
+        } else {
+            section.style.display = 'none';
+        }
+
+    }
+
+});
     let startInput = document.getElementById('start');
     let endInput = document.getElementById('end');
     //  Prevent manual typing

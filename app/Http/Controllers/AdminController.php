@@ -45,10 +45,19 @@ class AdminController extends Controller
             $start = Carbon::parse($leave->leave_start_date)->format('d M Y');
             $end = Carbon::parse($leave->leave_end_date)->format('d M Y');
 
+            if ($leave->leave_type === "Half Day" && $leave->start_time && $leave->end_time) {
+                    $start_time = \Carbon\Carbon::parse($leave->start_time)->format('h:i A');
+                    $end_time = \Carbon\Carbon::parse($leave->end_time)->format('h:i A');
+            } else {
+                    $start_time = '';
+                    $end_time = '';
+            }
+            //$userPhone = '91' . ltrim($leave->user->number, '0');
             $message = "Hello {$leave->user->name},\n\n"
                 . "This is to inform you that your leave request\n"
-                . "from $start to $end\n\n"
-                . "has been ✅ *" . ($leave->status == 1 ? 'APPROVED' : 'REJECTED') . "*.\n\n"
+                . "Leave Type: {$leave->leave_type}\n"
+                . "from $start $start_time to $end $end_time\n\n"
+                . "has been  *" . ($leave->status == 1 ? '✅ APPROVED' : '❌ REJECTED') . "*.\n\n"
                 . "Approved By: {$leave->approved_by}\n\n"
                 . "Thank you.";
             $service = new SendWhatsAppMessageService();
@@ -57,10 +66,13 @@ class AdminController extends Controller
             $admins = \App\Models\User::where('is_admin', 1)->get();
             //$service = new SendWhatsAppMessageService();
             foreach ($admins as $admin) {
+                //$adminPhone = '91' . ltrim($admin->number, '0');
                 $admin_message = "Hello Admin,\n\n"
-                . "This is to inform you that your leave request\n"
-                . "from $start to $end\n\n"
-                . "has been ✅ *" . ($leave->status == 1 ? 'APPROVED' : 'REJECTED') . "*.\n\n"
+                . "This is to inform you that leave request of\n"
+                . "Employee: {$leave->user->name}\n"
+                . "Leave Type: {$leave->leave_type}\n"
+                . "from $start $start_time to $end $end_time\n\n"
+                . "has been  *" . ($leave->status == 1 ? '✅ APPROVED' : '❌ REJECTED') . "*.\n\n"
                 . "Approved By: {$leave->approved_by}\n\n"
                 . "Thank you.";
 
@@ -69,7 +81,7 @@ class AdminController extends Controller
             }
 
             return view('pages.leave-response', [
-                'message' => 'Leave of Employee: ' . $leave->user->name . ' ,from ' . $start . ' to ' . $end . ' has been ✅ approved successfully!',
+                'message' => 'Leave of Employee: ' . $leave->user->name . ' Leave Type: '. $leave->leave_type .' ,from ' . $start.' '. $start_time.' to ' . $end .' '. $end_time.' has been ✅ approved successfully!',
                 'status' => 'success'
             ]);
         } catch (InvalidSignatureException $e) {

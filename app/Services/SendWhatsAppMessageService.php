@@ -8,7 +8,7 @@ class SendWhatsAppMessageService
     {
         $token = config('services.whatsapp.token');
 
-        $formattedPhoneNumber = '91'.preg_replace('/[^0-9]/', '', $number);
+        $formattedPhoneNumber = '91' . preg_replace('/[^0-9]/', '', $number);
         $message = urlencode($message);
 
         $apiUrl = "https://wapp.powerstext.in/http-tokenkeyapi.php"
@@ -24,7 +24,7 @@ class SendWhatsAppMessageService
         curl_setopt($ch, CURLOPT_TIMEOUT, 30);
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
 
-       
+
         $response = curl_exec($ch);
         $error = curl_error($ch);
 
@@ -34,6 +34,9 @@ class SendWhatsAppMessageService
             \Log::error('WhatsApp Curl Error: ' . $error);
             return false;
         }
+        // \Log::info('WA Sending To: ' . $formattedPhoneNumber);
+        // \Log::info('WA Message: ' . $message);
+        // \Log::info('WA URL: ' . $apiUrl);
         \Log::info('WhatsApp API Response: ' . $response);
         return $response;
     }

@@ -30,26 +30,58 @@ class AuthenticatedSessionController extends Controller
         // Validate input
         $request->validate([
             'username' => 'required', // or 'required' if using mobile number
-            'otp' => 'required|digits:6',
+            // 'otp' => 'required|digits:6',
         ]);
 
         // Initialize attempts in session if not exists
-        $attempts = session('otp_attempts', 0);
+        // $attempts = session('otp_attempts', 0);
         // if ($attempts >= 2) {
         //     return back()->withErrors(['Too many attempts']);
         // }
+        if ($request->auth_type === 'otp') {
+            $request->validate([
+                'otp' => 'required|digits:6',
+            ]);
 
-        // Find the user with matching OTP and unexpired
-        $user = User::where('number', $request->username) // or ->where('number', $request->username)
-            ->where('otp', $request->otp)
-            ->where('expires_at', '>', Carbon::now())
-            ->first();
+            $user = User::where('number', $request->username) // or ->where('number', $request->username)
+                ->where('otp', $request->otp)
+                ->where('expires_at', '>', Carbon::now())
+                ->first();
 
-        if (!$user) {
-            return back()->withErrors([
-                'otp' => 'Invalid or expired OTP.'
-            ])->withInput();
+            if (!$user) {
+                return back()->withErrors([
+                    'otp' => 'Invalid or expired OTP.'
+                ])->withInput();
+            }
+            // check expiry
+            if (!$user->expires_at || Carbon::now()->gt($user->expires_at)) {
+                return back()->withErrors(['OTP expired. Please request a new one.']);
+            }
+
+            $user->otp = null;
+            $user->expires_at = null;
+            $user->save();
         }
+
+        // if ($request->auth_type === 'missed_call') {
+
+            // Optional: you can add extra DB check if needed
+            // (already verified via API)
+
+            // Example safeguard:
+            // check if recent verified call exists
+        // }
+        // Find the user with matching OTP and unexpired
+        // $user = User::where('number', $request->username) // or ->where('number', $request->username)
+        //     ->where('otp', $request->otp)
+        //     ->where('expires_at', '>', Carbon::now())
+        //     ->first();
+
+        // if (!$user) {
+        //     return back()->withErrors([
+        //         'otp' => 'Invalid or expired OTP.'
+        //     ])->withInput();
+        // }
         // check expiry
         // if (!$user->expires_at || Carbon::now()->gt($user->expires_at)) {
         //     return back()->withErrors(['OTP expired. Please request a new one.']);
@@ -63,11 +95,22 @@ class AuthenticatedSessionController extends Controller
         //     ]);
         // }
         // OTP is valid → log in the user
+
+
+        // Missed Call Login
+        $user = User::where('number', $request->username)->first();
+        if (!$user) {
+            return back()->withErrors([
+                'username' => 'Not Found!.'
+            ])->withInput();
+        }
         Auth::login($user);
+
+
         // Clear OTP so it can't be reused
-        $user->otp = null;
-        $user->expires_at = null;
-        $user->save();
+        // $user->otp = null;
+        // $user->expires_at = null;
+        // $user->save();
 
         // Clear session attempts
         //session()->forget('otp_attempts');

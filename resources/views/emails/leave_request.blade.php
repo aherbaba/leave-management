@@ -4,8 +4,17 @@
 <br>
 <p><strong>Leave Requested</strong></p>
 <br>
-<p><strong>From:</strong> {{ \Carbon\Carbon::parse($leave->leave_start_date)->format('j F Y') }}</p>
-<p><strong>To:</strong> {{ \Carbon\Carbon::parse($leave->leave_end_date)->format('j F Y') }}</p>
+<p><strong>Leave Type:</strong> {{ $leave->leave_type }}</p>
+<p><strong>From:</strong> {{ \Carbon\Carbon::parse($leave->leave_start_date)->format('j F Y') }} 
+    @if($leave->leave_type === 'Half Day')
+        | {{ \Carbon\Carbon::parse($leave->start_time)->format('h:i A') }}
+    @endif
+</p>
+<p><strong>To:</strong> {{ \Carbon\Carbon::parse($leave->leave_end_date)->format('j F Y') }} 
+    @if($leave->leave_type === 'Half Day')
+        | {{ \Carbon\Carbon::parse($leave->end_time)->format('h:i A') }}
+    @endif
+</p>
 <p><strong>Reason:</strong> {{ $leave->reason }}</p>
 <br>
 <p>
