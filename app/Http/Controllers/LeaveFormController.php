@@ -41,7 +41,6 @@ class LeaveFormController extends Controller
      */
     public function store(Request $request)
     {
-
         // Validate request
         $validated = $request->validate([
             'leave_type' => 'required|in:Half Day,Full Day',
@@ -120,10 +119,7 @@ class LeaveFormController extends Controller
                     $start_time = '';
                     $end_time = '';
                 }
-                // $message = "New Leave Request from \n {$leave->user->name} - ({$leave->user->email})\n\n"
-                //     . "Leave: {$start} to {$end}\n\n"
-                //     . "Reason: {$leave->reason}\n\n\n"
-                //     . "Approve: $approveUrl\n\nReject: $rejectUrl";
+                
                 $message = "*⚠️New Leave Request*\n\n"
                     . "*Employee:* {$leave->user->name}\n"
                     . "*Email:* {$leave->user->email}\n\n"
@@ -142,7 +138,7 @@ class LeaveFormController extends Controller
                 //SendWhatsAppMessageJob::dispatch($admin['phone'], $message);
 
                 $service->send($admin['phone'], $message);
-                Log::info("Sending message: ". $admin['phone']);
+                Log::info("Sending message: " . $admin['phone']);
             }
             return response()->json([
                 'message' => 'Leave application submitted successfully.'

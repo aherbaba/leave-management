@@ -31,10 +31,11 @@
                                         <!-- Left Employee Details -->
                                         <div class="col-md-6">
                                             <div class="p-4 border  h-100">
+                                                
                                                 <p> <b class="fw-bold">Employee Name:</b> </p>
-                                                <h2>{{ Auth()->user()->name}}</h2>
-                                                <p> <i class="fas fa-phone"></i> <b class="fw-bold">Mobile Number:</b> {{ Auth()->user()->number}} </p>
-                                                <p> <i class="fas fa-envelope"></i> <b class="fw-bold">Email:</b> {{ Auth()->user()->email}} </p>
+                                                <h2 class="text-primary">{{ Auth()->user()->name}}</h2>
+                                                <p> <i class="fas fa-phone"></i> <b class="fw-bold ">Mobile Number:</b> <span class="text-primary">{{ Auth()->user()->number}} </span></p>
+                                                <p> <i class="fas fa-envelope"></i> <b class="fw-bold">Email:</b> <span class="text-primary"> {{ Auth()->user()->email}} </span></p>
                                             </div>
                                         </div>
                                         <!-- right leave request -->
@@ -125,8 +126,10 @@
 
         if (type === 'half') {
             section.style.display = 'block';
+            $('#end').prop('readonly',true);
         } else {
             section.style.display = 'none';
+            $('#end').prop('readonly',false);
         }
 
     }

@@ -42,8 +42,11 @@ Route::middleware('auth')->group(function () {
 
 // Route::middleware('signed')->group(function (){
     // leave approv and reject / Admin 
-    Route::get('/approve/{id}',[AdminController::class,'approve'])->name('leave.approve');
-    Route::get('/reject/{id}',[AdminController::class,'reject'])->name('leave.reject');
+    Route::get('/approve/{id}',[AdminController::class,'approveView'])->name('leave.approve.view');
+    Route::post('/approve/{id}',[AdminController::class,'approve'])->name('leave.approve');
+
+    Route::get('/reject/{id}',[AdminController::class,'rejectView'])->name('leave.reject.view');
+    Route::post('/reject/{id}',[AdminController::class,'reject'])->name('leave.reject');
 // });
 
 require __DIR__ . '/auth.php';

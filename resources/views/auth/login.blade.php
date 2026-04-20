@@ -10,7 +10,7 @@
     <meta name="description" content="Sash – Bootstrap 5  Admin & Dashboard Template">
     <meta name="author" content="Spruko Technologies Private Limited">
     <meta name="keywords" content="admin,admin dashboard,admin panel,admin template,bootstrap,clean,dashboard,flat,jquery,modern,responsive,premium admin templates,responsive admin,ui,ui kit.">
-
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <!-- FAVICON -->
     <link rel="shortcut icon" type="image/x-icon" href="../assets/images/brand/favicon.ico" />
 
@@ -349,6 +349,7 @@ let maxAttempts = 60;
 let attempt = 0;
 let otpSent = false;
 let verified = false; // prevent double submit
+let isProcessing = false; // lock
 
 $('#otp-button').on('click', function(e) {
     e.preventDefault();
@@ -360,14 +361,14 @@ $('#otp-button').on('click', function(e) {
         toastr.error("Please Enter Mobile Number.");
         return;
     }
+    if(isProcessing) return;
 
     if (button.prop('disabled')) return;
 
     $('#otp-field').slideDown();
+    // toastr.info("Give missed-call OR enter OTP");
 
-    toastr.info("Give missed-call OR enter OTP");
-
-    //  Start missed call polling ONLY ONCE
+    //  Start missed call polling
     if (!intervalId) {
         intervalId = setInterval(function() {
 
@@ -380,7 +381,7 @@ $('#otp-button').on('click', function(e) {
                 type: 'GET',
                 data: { phone_number: phone },
                 success: function(response) {
-
+                   
                     if (response.status === true && response.data) {
 
                         verified = true;
@@ -404,7 +405,7 @@ $('#otp-button').on('click', function(e) {
 
     //  OTP FLOW
     if (!otpSent) {
-
+        isProcessing = true;
         button.prop('disabled', true);
         button.text('Sending OTP...');
 
@@ -413,7 +414,7 @@ $('#otp-button').on('click', function(e) {
             type: 'POST',
             data: {
                 username: phone,
-                _token: '{{ csrf_token() }}'
+               _token: '{{ csrf_token() }}'
             },
             success: function(response) {
                 toastr.success(response?.message || "OTP Sent");
@@ -421,13 +422,17 @@ $('#otp-button').on('click', function(e) {
                 otpSent = true;
 
                 // Change button behavior
+                button.prop('disabled', false);
                 button.text('Verify OTP');
             },
             error: function(err) {
                 toastr.error("Error sending OTP");
+                button.prop('disabled', false);
+                button.text('Retry OTP');
             },
             complete: function() {
-                button.prop('disabled', false);
+                isProcessing = false;
+               
             }
         });
 
@@ -437,6 +442,7 @@ $('#otp-button').on('click', function(e) {
         if (verified) return; // prevent double login
 
         verified = true;
+        isProcessing = true;
 
         button.prop('disabled', true);
         button.text('Logging in...');

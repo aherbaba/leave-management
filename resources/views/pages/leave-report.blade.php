@@ -192,7 +192,7 @@
                                         <tr>
                                             <td>{{ $loop->iteration }}</td>
                                             <td>{{ $l->user->name }}</td>
-                                            <td>{{ $l->reason }}</td>
+                                            <td>{{ $l->reason ? $l->reason : '-' }}</td>
                                             <td>{{ $l->created_at ? dMY($l->created_at) : '-'}}</td>
                                             <td>{{ $l->leave_type ? $l->leave_type : '-'}}</td>
                                             <td>{{ $l->leave_start_date ? dMY($l->leave_start_date) : '-' }}</td>
@@ -219,7 +219,7 @@
 
                                         @empty
                                         <tr>
-                                            <td colspan="9" class="text-center">No Record Found</td>
+                                            <td colspan="12" class="text-center text-info">No Record Found</td>
                                         </tr>
                                         @endforelse
                                     </tbody>

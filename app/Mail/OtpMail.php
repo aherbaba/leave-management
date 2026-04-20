@@ -30,7 +30,7 @@ class OtpMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'OTP to login into your leave application!',
+            subject: 'OTP to login into your leave application is '. $this->otp,
         );
     }
 
