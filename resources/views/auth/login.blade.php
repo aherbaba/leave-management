@@ -120,6 +120,7 @@
                                                     Validate
                                                 </button>
                                                 <input type="hidden" name="auth_type" id="auth_type">
+                                                 <input type="hidden" name="token" id="token">
                                             </div>
                                             <!-- <button type="button" class="text-info">Register Here..</button> -->
                                         </div>
@@ -180,7 +181,7 @@
         hideMethod: "fadeOut"
     };
 </script>
-<!-- OTP Logic -->
+<!-- OTP Logic (Only OTP/ Old Logic) -->
 <!-- <script>
     let otpSent = false; // track if OTP is already sent
 
@@ -232,13 +233,15 @@
         }
     });
 </script> -->
-<!-- 
+
+<!-- OTP + Missed Call Auth -->
 <script>
     let intervalId;
     let maxAttempts = 60;
     let attempt = 0;
-    let otpSent = false; // track if OTP is already sent
+    let otpSent = false;
     let verified = false; // prevent double submit
+    let isProcessing = false; // lock
 
     $('#otp-button').on('click', function(e) {
         e.preventDefault();
@@ -250,66 +253,58 @@
             toastr.error("Please Enter Mobile Number.");
             return;
         }
-        // Prevent multiple clicks
+        if (isProcessing) return;
+
         if (button.prop('disabled')) return;
 
-        $('#otp-field').slideDown(); // show message
+        $('#otp-field').slideDown();
+        // toastr.info("Give missed-call OR enter OTP");
 
-        // $('#otp-button').hide(); // change button style to none\
-        
-        toastr.info("Give missed-call on given phone number or enter OTP.", '', {
-            timeOut: 5000,
-            extendedTimeOut: 2000,
-            closeButton: true,
-            progressBar: true
-        });
+        //  Start missed call polling
+        if (!intervalId) {
+            intervalId = setInterval(function() {
 
-        clearInterval(intervalId);
-        attempt = 0;
+                if (verified) return; // stop if already verified
 
-        intervalId = setInterval(function() {
-            attempt++;
-            $.ajax({
-                url: 'https://calleasy.in/api/verify/missed-called-data',
-                type: 'GET',
-                data: {
-                    phone_number: phone
-                },
-                headers: {
-                    'Accept': 'application/json'
-                },
-                success: function(response) {
-                    //console.log('Response:', response);
-                    if (response.status === true && response.data) {
+                attempt++;
+                $.ajax({
+                    url: 'https://calleasy.in/api/verify/missed-called-data',
+                    type: 'POST',
+                    data: {
+                        phone_number: phone
+                    },
+                    success: function(response) {
 
-                        // this code block is reserved for  successfull mobile no verification enter you code here.. 
-                        clearInterval(intervalId);
+                        if (response.status === true && response.token) {
+                            let token = response.token;
+                            
+                            // token encrypted 
+                            verified = true;
+                            clearInterval(intervalId);
 
-                        toastr.success("Authenticated!");
-                        $('#otp-field').slideDown(); // show OTP input
-                        // $('#otp-button').hide(); // change button style to none
-                        $('#auth_type').val('missed_call');
-                        $('#auto-submit').submit(); // auto submit form 
+                            toastr.success("Verified via Missed Call!");
 
+                            $('#auth_type').val('missed_call');
+                            $('#token').val(token);
+                            $('#auto-submit').submit();
+                        }
                     }
-                },
-                error: function(xhr) {
-                    if (xhr.status === 204) {
-                        console.log('Waiting... Attempt: ', attempt);
-                    } else {
-                        console.log('Error:', xhr);
-                    }
+                });
+
+                if (attempt >= maxAttempts) {
+                    clearInterval(intervalId);
+                    toastr.error("Verification timeout");
                 }
-            });
-            if (attempt >= maxAttempts) {
-                clearInterval(intervalId);
-                toastr.error("Error, Please reload!");
-            }
-        }, 2000);
+
+            }, 2000);
+        }
+
+        //  OTP Authentication Logic
         if (!otpSent) {
+            isProcessing = true;
             button.prop('disabled', true);
-            button.text('Login In');
-            
+            button.text('Sending OTP...');
+
             $.ajax({
                 url: '{{ route("send.otp") }}',
                 type: 'POST',
@@ -318,139 +313,40 @@
                     _token: '{{ csrf_token() }}'
                 },
                 success: function(response) {
-                    toastr.success(response?.message || "OTP Send");
-                    // $('#otp-field').slideDown(); // show OTP input
-                    // $('#otp-button').hide(); // change button style to none
-                    otpSent = true; // mark OTP as sent
+                    toastr.success(response?.message || "OTP Sent");
+
+                    otpSent = true;
+
+                    // Change button behavior
+                    button.prop('disabled', false);
+                    button.text('Verify OTP');
                 },
                 error: function(err) {
-                    toastr.error(err.responseJSON?.message || "Error sending OTP");
-                    // alert(err.responseJSON?.message || 'Error sending OTP');
+                    toastr.error("Error sending OTP");
+                    button.prop('disabled', false);
+                    button.text('Retry OTP');
                 },
                 complete: function() {
-                    // Always re-enable button
-                    button.prop('disabled', false);
+                    isProcessing = false;
+
                 }
             });
+
         } else {
-            // disable btn
+
+            // OTP SUBMIT FLOW
+            if (verified) return; // prevent double login
+
+            verified = true;
+            isProcessing = true;
+
             button.prop('disabled', true);
             button.text('Logging in...');
+
             $('#auth_type').val('otp');
-            // OTP already sent → submit the form
-            $(this).closest('form').submit();
+            $('#auto-submit').submit();
         }
     });
-</script> -->
-
-<script>
-let intervalId;
-let maxAttempts = 60;
-let attempt = 0;
-let otpSent = false;
-let verified = false; // prevent double submit
-let isProcessing = false; // lock
-
-$('#otp-button').on('click', function(e) {
-    e.preventDefault();
-
-    let button = $(this);
-    let phone = $('#phone-number').val();
-
-    if (!phone) {
-        toastr.error("Please Enter Mobile Number.");
-        return;
-    }
-    if(isProcessing) return;
-
-    if (button.prop('disabled')) return;
-
-    $('#otp-field').slideDown();
-    // toastr.info("Give missed-call OR enter OTP");
-
-    //  Start missed call polling
-    if (!intervalId) {
-        intervalId = setInterval(function() {
-
-            if (verified) return; // stop if already verified
-
-            attempt++;
-
-            $.ajax({
-                url: 'https://calleasy.in/api/verify/missed-called-data',
-                type: 'GET',
-                data: { phone_number: phone },
-                success: function(response) {
-                   
-                    if (response.status === true && response.data) {
-
-                        verified = true;
-                        clearInterval(intervalId);
-
-                        toastr.success("Verified via Missed Call!");
-
-                        $('#auth_type').val('missed_call');
-                        $('#auto-submit').submit();
-                    }
-                }
-            });
-
-            if (attempt >= maxAttempts) {
-                clearInterval(intervalId);
-                toastr.error("Verification timeout");
-            }
-
-        }, 2000);
-    }
-
-    //  OTP FLOW
-    if (!otpSent) {
-        isProcessing = true;
-        button.prop('disabled', true);
-        button.text('Sending OTP...');
-
-        $.ajax({
-            url: '{{ route("send.otp") }}',
-            type: 'POST',
-            data: {
-                username: phone,
-               _token: '{{ csrf_token() }}'
-            },
-            success: function(response) {
-                toastr.success(response?.message || "OTP Sent");
-
-                otpSent = true;
-
-                // Change button behavior
-                button.prop('disabled', false);
-                button.text('Verify OTP');
-            },
-            error: function(err) {
-                toastr.error("Error sending OTP");
-                button.prop('disabled', false);
-                button.text('Retry OTP');
-            },
-            complete: function() {
-                isProcessing = false;
-               
-            }
-        });
-
-    } else {
-
-        // OTP SUBMIT FLOW
-        if (verified) return; // prevent double login
-
-        verified = true;
-        isProcessing = true;
-
-        button.prop('disabled', true);
-        button.text('Logging in...');
-
-        $('#auth_type').val('otp');
-        $('#auto-submit').submit();
-    }
-});
 </script>
 
 </html>

@@ -64,7 +64,7 @@
         <!-- Much is not needed -->
         <div class="sidebar sidebar-right sidebar-animate">
             <div class="panel panel-primary card mb-0 shadow-none border-0">
-                <div class="tab-menu-heading border-0 d-flex p-3">
+                <!-- <div class="tab-menu-heading border-0 d-flex p-3">
                     <div class="card-title mb-0"><i class="fe fe-bell me-2"></i><span
                             class=" pulse"></span>Notifications</div>
                     <div class="card-options ms-auto">
@@ -72,18 +72,18 @@
                             data-bs-toggle="sidebar-right" data-target=".sidebar-right"><i
                                 class="fe fe-x text-white"></i></a>
                     </div>
-                </div>
+                </div> -->
                 <div class="panel-body tabs-menu-body latest-tasks p-0 border-0">
                     <div class="tabs-menu border-bottom">
                         <!-- Tabs -->
-                        <ul class="nav panel-tabs">
+                        <!-- <ul class="nav panel-tabs">
                             <li class=""><a href="#side1" class="active" data-bs-toggle="tab"><i
                                         class="fe fe-settings me-1"></i>Feeds</a></li>
                             <li><a href="#side2" data-bs-toggle="tab"><i class="fe fe-message-circle"></i> Chat</a></li>
                             <li><a href="#side3" data-bs-toggle="tab"><i class="fe fe-anchor me-1"></i>Timeline</a></li>
-                        </ul>
+                        </ul> -->
                     </div>
-                    <div class="tab-content">
+                    <!-- <div class="tab-content">
                         <div class="tab-pane active" id="side1">
                             <div class="p-3 fw-semibold ps-5">Feeds</div>
                             <div class="card-body pt-2">
@@ -544,7 +544,7 @@
                                 </li>
                             </ul>
                         </div>
-                    </div>
+                    </div> -->
                 </div>
             </div>
         </div>
@@ -556,7 +556,7 @@
             <div class="container">
                 <div class="row align-items-center flex-row-reverse">
                     <div class="col-md-12 col-sm-12 text-center">
-                        Copyright © <span id="year"></span> <a href="javascript:void(0)">Aspiring Celebrations Pvt. Ltd.</a> </a> All rights reserved.
+                        Copyright © <span id="year"></span> <a href="https://www.aspiringmediatech.com">Aspiring Celebrations Pvt. Ltd.</a> </a> All rights reserved.
                     </div>
                 </div>
             </div>
@@ -637,14 +637,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
     <!-- Full Calender Script -->
-    <script src="{{ asset('assets/plugins/calendar/calendar.js') }}"></script>
-    <script src="{{ asset('assets/plugins/calendar/defaultcalendar.js') }}"></script>
-    <script src="{{ asset('assets/plugins/calendar/moment.js') }}"></script>
-    <script src="{{ asset('assets/plugins/calendar/underscore-min.js') }}"></script>
-
-    <script src="{{ asset('assets/plugins/fullcalendar/fullcalendar.min.js') }}"></script>
-    <script src="{{ asset('assets/plugins/fullcalendar/moment.min.js') }}"></script>
-    <script src="{{ asset('assets/js/fullcalendar.js') }}"></script>
+    
     <script>
         // ✅ Global Toastr Settings
         toastr.options = {

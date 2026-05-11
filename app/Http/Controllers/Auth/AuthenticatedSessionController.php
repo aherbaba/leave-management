@@ -9,6 +9,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Http;
 use Illuminate\View\View;
 
 class AuthenticatedSessionController extends Controller
@@ -17,14 +19,16 @@ class AuthenticatedSessionController extends Controller
      * Display the login view.
      */
     public function create(): View
-    {
+    { 
+        // $d = Crypt::decryptString("");
+        // dd($d);
         return view('auth.login');
     }
 
     /**
      * Handle an incoming authentication request.
      */
-    // OTP verification done here....
+    // OTP verification and missed call verification done here....
     public function store(Request $request): RedirectResponse
     {
         // Validate input
@@ -33,11 +37,7 @@ class AuthenticatedSessionController extends Controller
             // 'otp' => 'required|digits:6',
         ]);
 
-        // Initialize attempts in session if not exists
-        // $attempts = session('otp_attempts', 0);
-        // if ($attempts >= 2) {
-        //     return back()->withErrors(['Too many attempts']);
-        // }
+
         if ($request->auth_type === 'otp') {
             $request->validate([
                 'otp' => 'required|digits:6',
@@ -58,63 +58,68 @@ class AuthenticatedSessionController extends Controller
                 return back()->withErrors(['OTP expired. Please request a new one.']);
             }
 
-            $user->otp = null;
-            $user->expires_at = null;
-            $user->save();
+            // $user->otp = null;
+            // $user->expires_at = null;
+            // $user->save();
+            $user->update([
+                'otp' => null,
+                'expires_at' => null
+            ]);
+        }
+         // Missed Call Login
+        if ($request->auth_type === 'missed_call') {
+            $request->validate([
+                'token' => 'required',
+            ]);
+
+            try {
+                // Validation API
+                $response = Http::post('https://calleasy.in/api/validate-token', [
+                    'token' => $request->token
+                ]);
+
+
+                if (!$response->successful()) {
+                    return back()->withErrors([
+                        'username' => 'Token validation failed'
+                    ]);
+                }
+
+                $data = $response->json();
+                // check if phone number (from token) === $request->username and verified (flag/ usage_status) === true
+                if (
+                    !$data ||
+                    !isset($data['status']) ||
+                    !$data['status'] ||
+                    !isset($data['data']['verified']) ||
+                    !$data['data']['verified']
+                ) {
+                    return back()->withErrors([
+                        'username' => 'Invalid or expired token'
+                    ]);
+                }
+
+                if ($data['data']['phone'] !== $request->username) {
+                    return back()->withErrors([
+                        'username' => 'Phone mismatch in token'
+                    ]);
+                }
+            } catch (\Exception $e) {
+                return back()->withErrors([
+                    'username' => 'Missed Call verification service unavailable!'
+                ]);
+            }
+            
         }
 
-        // if ($request->auth_type === 'missed_call') {
-
-            // Optional: you can add extra DB check if needed
-            // (already verified via API)
-
-            // Example safeguard:
-            // check if recent verified call exists
-        // }
-        // Find the user with matching OTP and unexpired
-        // $user = User::where('number', $request->username) // or ->where('number', $request->username)
-        //     ->where('otp', $request->otp)
-        //     ->where('expires_at', '>', Carbon::now())
-        //     ->first();
-
-        // if (!$user) {
-        //     return back()->withErrors([
-        //         'otp' => 'Invalid or expired OTP.'
-        //     ])->withInput();
-        // }
-        // check expiry
-        // if (!$user->expires_at || Carbon::now()->gt($user->expires_at)) {
-        //     return back()->withErrors(['OTP expired. Please request a new one.']);
-        // }
-
-        // Check OTP
-        // if ($user->otp != $request->otp) {
-        //     session(['otp_attempts' => $attempts + 1]);
-        //     return back()->withErrors([
-        //         'Invalid OTP. Attempts left: ' . (2 - ($attempts + 1))
-        //     ]);
-        // }
-        // OTP is valid → log in the user
-
-
-        // Missed Call Login
         $user = User::where('number', $request->username)->first();
         if (!$user) {
             return back()->withErrors([
                 'username' => 'Not Found!.'
             ])->withInput();
         }
+        
         Auth::login($user);
-
-
-        // Clear OTP so it can't be reused
-        // $user->otp = null;
-        // $user->expires_at = null;
-        // $user->save();
-
-        // Clear session attempts
-        //session()->forget('otp_attempts');
-        // $request->authenticate();
         // Regenerate session
         $request->session()->regenerate();
         return redirect()->intended(route('dashboard', absolute: false));

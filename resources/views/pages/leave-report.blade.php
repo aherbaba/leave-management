@@ -151,9 +151,9 @@
                                     <thead class="border-top">
                                         <tr class="table-primary text-center">
                                             <th class="bg-transparent border-bottom-0" style="width: 10px;">
-                                                Sr . No</th>
+                                                Sr .<br> No</th>
                                             <th
-                                                class="bg-transparent border-bottom-0" style="width: 150px;">
+                                                class="bg-transparent border-bottom-0" style="width: 120px;">
                                                 Employee Name</th>
                                             <th
                                                 class="bg-transparent border-bottom-0">
@@ -177,7 +177,7 @@
                                                 End-Time</th>
                                             <th
                                                 class="bg-transparent border-bottom-0" style="width: 10px;">
-                                                Total Days</th>
+                                                Total <br>Days</th>
                                             <th
                                                 class="bg-transparent border-bottom-0" style="width: 10px;">
                                                 Status</th>
@@ -192,7 +192,7 @@
                                         <tr>
                                             <td>{{ $loop->iteration }}</td>
                                             <td>{{ $l->user->name }}</td>
-                                            <td>{{ $l->reason ? $l->reason : '-' }}</td>
+                                            <td style="white-space: normal; word-wrap: break-word;">{{ $l->reason ? $l->reason : '-' }}</td>
                                             <td>{{ $l->created_at ? dMY($l->created_at) : '-'}}</td>
                                             <td>{{ $l->leave_type ? $l->leave_type : '-'}}</td>
                                             <td>{{ $l->leave_start_date ? dMY($l->leave_start_date) : '-' }}</td>
@@ -226,7 +226,7 @@
 
                                 </table>
                             </div>
-                            <div class="mt-3 d-flex justify-content-right">
+                            <div class="mt-4">
                                 {{ $leaves->links('pagination::bootstrap-5') }}
                             </div>
 

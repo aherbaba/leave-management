@@ -26,11 +26,11 @@
                         <form method="POST" id="leaveForm" novalidate>
                             @csrf
                             <div class="form-control">
-                                <div class="container mt-4">
-                                    <div class="row g-4">
+                                <div class="container mt-2">
+                                    <div class="row g-4 mb-2">
                                         <!-- Left Employee Details -->
                                         <div class="col-md-6">
-                                            <div class="p-4 border  h-100">
+                                            <div class="p-4 border h-100">
                                                 
                                                 <p> <b class="fw-bold">Employee Name:</b> </p>
                                                 <h2 class="text-primary">{{ Auth()->user()->name}}</h2>
@@ -95,8 +95,9 @@
                                                 </div>
 
                                                 <!-- Reason -->
-                                                <label for="message" class="fw-bold">Enter Reason:</label><br>
-                                                <textarea id="message" name="message" rows="5" placeholder="State your reason here.." class="form-control mb-3"></textarea>
+                                                <!-- <label for="message" class="fw-bold">Enter Reason:</label><br> -->
+                                                <small class="text-muted">Enter Reason</small>
+                                                <textarea id="message" name="message" rows="5" placeholder="State your reason here..." class="form-control mb-3"></textarea>
                                                 <br><br>
 
                                                 <!-- Submit for approval -->

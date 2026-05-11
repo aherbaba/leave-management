@@ -11,10 +11,12 @@ use App\Services\SendWhatsAppMessageService;
 use Carbon\Carbon;
 use Exception;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
+
 
 
 
@@ -25,6 +27,18 @@ class LeaveFormController extends Controller
      */
     public function index()
     {
+        //$encrypted = Crypt::encryptString("Dare To Leap");
+        // $en = Crypt::encrypt([
+        //     'data' => "hello World",
+        //     'no'   => 1234567890
+        // ]);
+        
+        // $de = Crypt::decryptString("eyJpdiI6ImxkaE12QnlEVVJqejRBeDVLTkdNbEE9PSIsInZhbHVlIjoiZUdrZ0F6cDBuKzNGTXFnUmk5Y2lsOGFQcG9zN1M5cGZPRmJaQUt0bGFaL0Zxb0lLME1QL0VKN3Ftd2JWYzNmMmhUUnBGNzREaUhBak1qazY4Y2FqMm9VVzNzYmRBNHpIWElrT0g4WCtmbmRTZ2xvanVIWnNoRVhJQkNDQ3ZQdGY4WlBiWk5hWld3NTJ1OFBtLzd5SEFBPT0iLCJtYWMiOiJiYWYzZjFlYjU0YzM4ZjM5ZWYzNjZmYzMzMzFmZDk2NWY2YzlmMzg0NmNiZWU2Mjc3Zjk5MmUwZjUyNjY0OWY5IiwidGFnIjoiIn0=");
+        // dd($de);
+        // $dcrypted = Crypt::decryptString($encrypted);
+        // dd($encrypted, $dcrypted);
+
+        
         return view('pages.leave-form');
     }
 

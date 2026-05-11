@@ -1,10 +1,9 @@
 
 <div style="max-width:500px;margin:auto;font-family:Arial, sans-serif;background:#f5f7fb;padding:15px;">
-
     <div style="background:#fff;border-radius:12px;padding:15px;box-shadow:0 2px 8px rgba(0,0,0,0.05);">
 
         <!-- Header -->
-        <h3 style="margin-bottom:10px;">Leave Request</h3>
+        <h3 style="margin-bottom:10px; text-align:center;">Leave Request</h3>
 
         <!-- Employee Info -->
         <div style="margin-bottom:12px;">
